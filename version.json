@@ -1,8 +1,8 @@
 {
   "version": "0.1.0",
   "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.1.0.zip",
-  "sha256": "d0274497643c2909eaea13c5ed48aaf67e04377dea7204a7e249a43e0b49540a",
-  "size": 22725,
-  "notes": "dsh-skill-scope 0.1.0",
-  "pubDate": "2026-12-03T21:16:38Z"
+  "sha256": "421ea6d00a63062ddaf823c072fec45c14110cd3f2366b5d15b3931103f87bfd",
+  "size": 22724,
+  "notes": "首个版本：按工作区/会话隐藏技能，右键菜单入口，自更新通道。",
+  "pubDate": "2026-12-03T21:17:00Z"
 }
