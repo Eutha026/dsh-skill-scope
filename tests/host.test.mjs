@@ -44,7 +44,11 @@ const REAL_SKILLS = [
 const disposers = []
 let provider
 let route
+const WORKSPACES = [{ id: 'w1', title: '工作区一', path: 'D:/w', sessionIds: ['s-live'] }]
 const ctx = {
+  inject(deps, factory) {
+    if (deps.includes('workspaceRegistry')) factory({ workspaceRegistry: { list: () => WORKSPACES } })
+  },
   effect(fn) {
     disposers.push(fn())
   },
@@ -151,6 +155,35 @@ await check('GET /nope is a 404', async () => {
   const response = await fetch(base + '/nope')
   assert.equal(response.status, 404)
 })
+await check('GET /state resolves a workspace from cwd through the registry', async () => {
+  const state = await (await fetch(base + '/state?cwd=' + encodeURIComponent('D:/w') + '&path=' + encodeURIComponent('D:/w'))).json()
+  assert.equal(state.workspaceId, 'w1')
+  assert.equal(state.level, 'workspace')
+})
+
+await check('GET /state resolves a workspace from a session id', async () => {
+  const state = await (await fetch(base + '/state?sessionId=s-live')).json()
+  assert.equal(state.workspaceId, 'w1')
+})
+
+await check('POST /prune refuses when no live session can be confirmed', async () => {
+  await fetch(base + '/toggle', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'beta', disabled: true, level: 'session', sessionId: 's-live', workspaceId: 'w1' }),
+  })
+  WORKSPACES.length = 0
+  const response = await fetch(base + '/prune', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({}),
+  })
+  assert.equal(response.status, 409)
+  const raw = JSON.parse(await readFile(join(home, 'config.json'), 'utf8'))
+  assert.deepEqual(Object.keys(raw.sessions), ['s-live'])
+  WORKSPACES.push({ id: 'w1', title: '工作区一', path: 'D:/w', sessionIds: ['s-live'] })
+})
+
 await check('POST /prune removes records for dead sessions', async () => {
   await fetch(base + '/toggle', {
     method: 'POST',
@@ -164,7 +197,7 @@ await check('POST /prune removes records for dead sessions', async () => {
   })).json()
   assert.deepEqual(pruned.removed, ['s-dead'])
   const raw = JSON.parse(await readFile(join(home, 'config.json'), 'utf8'))
-  assert.deepEqual(Object.keys(raw.sessions), [])
+  assert.deepEqual(Object.keys(raw.sessions), ['s-live'])
 })
 
 server.close()

@@ -1,8 +1,8 @@
 {
-  "version": "0.1.2",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.1.2.zip",
-  "sha256": "4be10179ca6e529ec9f5bec90a83ecf8c26786fe070db1d1f5f9f34330b866fd",
-  "size": 22879,
-  "notes": "面板技能描述限两行，长列表更好扫读。",
-  "pubDate": "2026-12-03T21:22:18Z"
+  "version": "0.1.3",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.1.3.zip",
+  "sha256": "18f21d581aafd737da2b5c641b54f6a3e091837c4a020cd5af2c7cbe6394bb12",
+  "size": 23869,
+  "notes": "新增「仅本会话」作用域（会话右键菜单进入）；工作区改为按注册表解析，新建工作区直接进本工作区模式；清理会话记录增加安全闸，无法确认活跃会话时拒绝清理。",
+  "pubDate": "2026-12-03T21:25:34Z"
 }
