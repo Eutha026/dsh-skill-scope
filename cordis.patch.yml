@@ -1,0 +1,8 @@
+# dsh-skill-scope bundle patch
+#
+# `dsh plugin --profile <name> add <spec>` reads this declaration and appends
+# `dsh-skill-scope` to `dsh.profile.bundles`; profile boot then mounts the row
+# below. Nothing else in the profile needs editing.
+- insert:
+    - id: skill-scope
+      name: 'dsh-skill-scope'
