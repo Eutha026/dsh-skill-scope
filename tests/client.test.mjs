@@ -70,10 +70,14 @@ check('exports apply and inject', () => {
 console.log('[2] registrations')
 const menus = []
 const slots = []
+const injected = []
 const ctx = {
   effect(fn) { return fn() },
   contextMenus: { register: contribution => { menus.push(contribution); return () => {} } },
-  slots: { register: (definition, component) => { slots.push({ definition, component }); return () => {} } },
+  slots: {
+    inject(name, factory) { injected.push(name); return factory() },
+    register: (definition, component) => { slots.push({ definition, component }); return () => {} },
+  },
 }
 moduleExports.apply(ctx)
 
@@ -94,7 +98,8 @@ check('menu resolves to the documented label', () => {
   assert.equal(typeof actions[0].run, 'function')
   actions[0].run()
 })
-check('overlay is registered on shell.overlay', () => {
+check('overlay is injected into shell.overlay', () => {
+  assert.deepEqual(injected, ['shell.overlay'])
   assert.equal(slots.length, 1)
   assert.equal(slots[0].definition.name, 'shell.overlay')
   assert.equal(slots[0].definition.id, 'dsh-skill-scope.panel')

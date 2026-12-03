@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.1.0.zip",
-  "sha256": "421ea6d00a63062ddaf823c072fec45c14110cd3f2366b5d15b3931103f87bfd",
-  "size": 22724,
-  "notes": "首个版本：按工作区/会话隐藏技能，右键菜单入口，自更新通道。",
-  "pubDate": "2026-12-03T21:17:00Z"
+  "version": "0.1.1",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.1.1.zip",
+  "sha256": "c4ad6c96d9b3bdfb47a8e129989e1103d0d9bcbd5978d6b58c6cad9670ce2f24",
+  "size": 22857,
+  "notes": "修正面板浮层的注册方式（slots.inject），确保右键菜单打开的面板能正常挂载。",
+  "pubDate": "2026-12-03T21:19:39Z"
 }
