@@ -4,7 +4,7 @@
 
 Output (no version in the name, by request):
 
-    D:\\DSH-DongXi\\技能使用范围（对dsh开发，支持热更新，扔进具有完全权限的dsh对话框即可装载 By Eutha）.zip
+    D:\\DSH-DongXi\\skill使用范围控制器（对dsh开发，支持热更新，扔进具有完全权限的dsh对话框即可装载 By Eutha）.zip
 
 Contents:
 
@@ -23,12 +23,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = Path("D:/DSH-DongXi")
-NAME = "技能使用范围（对dsh开发，支持热更新，扔进具有完全权限的dsh对话框即可装载 By Eutha）"
+NAME = "skill使用范围控制器（对dsh开发，支持热更新，扔进具有完全权限的dsh对话框即可装载 By Eutha）"
 PAYLOAD = ["package.json", "cordis.patch.yml", "lib", "README.md", "LICENSE", "version.json"]
 
 AGENT_PROMPT = """# 给 DSH Agent 的安装说明
 
-你要在一台 Windows 机器上安装一个 DeepSeek Harness（DSH）插件：**技能使用范围**（dsh-skill-scope）。
+你要在一台 Windows 机器上安装一个 DeepSeek Harness（DSH）插件：**skill使用范围控制器**（dsh-skill-scope）。
 它按工作区/会话隐藏 DSH 技能，不移动、不删除任何技能文件。
 
 ## 第 0 步：先读，不要猜
@@ -71,7 +71,7 @@ AGENT_PROMPT = """# 给 DSH Agent 的安装说明
 技能文件从未被修改，所以卸载没有残留；配置在 `%USERPROFILE%\\.dsh\\skill-scope\\config.json`。
 """
 
-README = """# 技能使用范围 · dsh-skill-scope
+README = """# skill使用范围控制器 · dsh-skill-scope
 
 按工作区/会话隐藏 DSH 技能，不移动、不改写、不删除任何技能文件。
 

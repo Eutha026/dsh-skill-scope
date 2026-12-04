@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -129,6 +129,9 @@ const ctx = {
     },
     list: () => [fakeAgent],
   },
+  workingDirectory: {
+    ensure: async agent => (agent === downAgent ? 'D:/w2' : 'D:/w'),
+  },
   llm: {
     stream() {
       llmCalls += 1
@@ -249,11 +252,10 @@ await check('GET /state resolves a workspace from a session id', async () => {
 })
 
 await check('POST /prune refuses when no live session can be confirmed', async () => {
-  await fetch(base + '/toggle', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: 'beta', disabled: true, level: 'session', sessionId: 's-live', workspaceId: 'w1' }),
-  })
+  /* legacy records written by older versions */
+  const seeded = JSON.parse(await readFile(join(home, 'config.json'), 'utf8'))
+  seeded.sessions = { 's-live': { workspaceId: 'w1', disabled: ['beta'], known: {}, stub: true } }
+  await writeFile(join(home, 'config.json'), JSON.stringify(seeded))
   WORKSPACES.length = 0
   const response = await fetch(base + '/prune', {
     method: 'POST',
@@ -267,11 +269,9 @@ await check('POST /prune refuses when no live session can be confirmed', async (
 })
 
 await check('POST /prune removes records for dead sessions', async () => {
-  await fetch(base + '/toggle', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: 'alpha', disabled: true, level: 'session', sessionId: 's-dead', workspaceId: 'w1' }),
-  })
+  const seeded = JSON.parse(await readFile(join(home, 'config.json'), 'utf8'))
+  seeded.sessions['s-dead'] = { workspaceId: 'w1', disabled: ['alpha'], known: {}, stub: true }
+  await writeFile(join(home, 'config.json'), JSON.stringify(seeded))
   const pruned = await (await fetch(base + '/prune', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -290,68 +290,51 @@ await check('GET /sessions without a workspace is rejected', async () => {
   const response = await fetch(base + '/sessions')
   assert.equal(response.status, 400)
 })
-await check('POST /session-mode toggles a session between own and inherited', async () => {
-  const own = await (await fetch(base + '/session-mode', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', independent: true }),
-  })).json()
-  assert.equal(own.ok, true)
-  assert.equal(own.level, 'session')
+await check('session-level routes are gone', async () => {
+  for (const route of ['/session-mode', '/session-bulk']) {
+    const response = await fetch(base + route, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', independent: true, action: 'none' }),
+    })
+    assert.equal(response.status, 404, route + ' should be gone')
+  }
+})
+await check('session rows inherit the workspace state', async () => {
   const listed = await (await fetch(base + '/sessions?workspaceId=w1&path=D%3A%2Fw')).json()
-  assert.equal(listed.sessions.find(row => row.id === 's-live').level, 'session')
-  const inherited = await (await fetch(base + '/session-mode', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', independent: false }),
-  })).json()
-  assert.equal(inherited.level, 'workspace')
+  const row = listed.sessions.find(item => item.id === 's-live')
+  assert.equal(row.level, 'workspace')
+  assert.equal(row.hidden, listed.hidden)
 })
-await check('POST /session-bulk none hides every managed skill in that session', async () => {
-  const response = await fetch(base + '/session-bulk', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', action: 'none' }),
-  })
-  const body = await response.json()
-  assert.equal(body.ok, true)
-  assert.equal(body.hidden, 2)
-  const state = await (await fetch(base + '/state?workspaceId=w1&sessionId=s-live&path=D%3A%2Fw')).json()
-  assert.deepEqual(state.skills, [])
-  assert.deepEqual(state.disabled.map(s => s.name), ['alpha', 'beta'])
-})
-await check('POST /session-bulk all reopens that session', async () => {
-  await fetch(base + '/session-bulk', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', action: 'all' }),
-  })
-  const state = await (await fetch(base + '/state?workspaceId=w1&sessionId=s-live&path=D%3A%2Fw')).json()
-  assert.equal(state.disabled.length, 0)
-})
-await check('POST /stub makes the shadow visible again without content', async () => {
+await check('POST /stub toggles the workspace stub mode', async () => {
   await fetch(base + '/toggle', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: 'alpha', disabled: true, level: 'session', sessionId: 's-live', workspaceId: 'w1' }),
+    body: JSON.stringify({ name: 'alpha', disabled: true, level: 'workspace', workspaceId: 'w1' }),
   })
   const off = await globalProvider.list({ cwd: 'D:/w', scope: { session: { id: 's-live' } } })
   assert.equal(off[0].invocation.modelInvocable, true, 'stubs are on by default')
   await fetch(base + '/stub', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', enabled: false }),
+    body: JSON.stringify({ workspaceId: 'w1', enabled: false }),
   })
   const silent = await globalProvider.list({ cwd: 'D:/w', scope: { session: { id: 's-live' } } })
   assert.equal(silent[0].invocation.modelInvocable, false)
   await fetch(base + '/stub', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', enabled: true }),
+    body: JSON.stringify({ workspaceId: 'w1', enabled: true }),
   })
   const on = await globalProvider.list({ cwd: 'D:/w', scope: { session: { id: 's-live' } } })
   assert.equal(on[0].invocation.modelInvocable, true)
   assert.match(on[0].description, /已隐藏/)
+  /* leave a clean workspace for the judging section */
+  await fetch(base + '/toggle', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'alpha', disabled: false, level: 'workspace', workspaceId: 'w1' }),
+  })
 })
 
 console.log('[8] model-side feedback')
@@ -396,20 +379,22 @@ await check('POST /feedback-dismiss clears one report', async () => {
   assert.equal(after.count, 0)
 })
 
-console.log('[9] automatic judgement')
-await check('the plugin is known to be unjudged before any tool call is seen', async () => {
-  const body = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.equal(body.auto.judged, false)
+console.log('[9] workspace judgement')
+const stateOf = async (ws) => (await fetch(base + '/state?workspaceId=' + ws + '&path=' + encodeURIComponent('D:/w'))).json()
+
+await check('the workspace is unjudged before any tool call is seen', async () => {
+  const body = await stateOf('w1')
+  assert.equal(body.workspaceAuto.judged, false)
   assert.equal(body.autoJudge, true)
 })
-await check('a provider lookup judges the session once it has a tool call', async () => {
+await check('a provider lookup judges the workspace once it has a tool call', async () => {
+  judgeReply = '["beta"]'
   await globalProvider.list({ cwd: 'D:/w' })
   for (const extra of createdProviders.slice(1)) await extra.list({ cwd: 'D:/w' })
   await new Promise(resolve => setTimeout(resolve, 80))
-  const body = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.equal(body.auto.judged, true)
-  assert.deepEqual(body.auto.names, ['beta'])
-  assert.equal(body.auto.misjudge, 0)
+  const body = await stateOf('w1')
+  assert.equal(body.workspaceAuto.judged, true)
+  assert.deepEqual(body.workspaceAuto.names, ['beta'])
   assert.deepEqual(body.disabled.map(item => item.name), ['beta'])
   assert.equal(body.skills.some(item => item.name === 'beta'), false, 'hidden skills leave the visible list')
 })
@@ -417,28 +402,28 @@ await check('judging is recorded once and does not run again', async () => {
   judgeReply = '["alpha"]'
   for (const extra of createdProviders.slice(1)) await extra.list({ cwd: 'D:/w' })
   await new Promise(resolve => setTimeout(resolve, 80))
-  const body = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.deepEqual(body.auto.names, ['beta'], 'the second verdict is ignored')
+  const body = await stateOf('w1')
+  assert.deepEqual(body.workspaceAuto.names, ['beta'], 'the second verdict is ignored')
 })
 await check('enabling an auto-hidden skill counts as a misjudgement', async () => {
   const result = await manageTool.definition.execute({ enable: ['beta'] }, { agent: fakeAgent })
   assert.deepEqual(result.enabled, ['beta'])
   assert.equal(result.misjudge, 1)
-  const body = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.equal(body.auto.misjudge, 1)
+  const body = await stateOf('w1')
+  assert.equal(body.workspaceAuto.misjudge, 1)
   assert.deepEqual(body.disabled, [])
   assert.equal(body.skills.some(item => item.name === 'beta'), true)
 })
 await check('enabling a skill the judge never hid is refused quietly', async () => {
   const result = await manageTool.definition.execute({ enable: ['alpha'] }, { agent: fakeAgent })
   assert.deepEqual(result.enabled, [])
-  assert.equal(result.misjudge, 0, 'no new misjudgement for a manual hide')
+  assert.equal(result.misjudge, 1, 'the workspace count is unchanged')
 })
 await check('a hidden name that is no longer in the catalog can still be enabled', async () => {
   const hide = await (await fetch(base + '/toggle', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-auto', name: 'ghost-skill', disabled: true }),
+    body: JSON.stringify({ name: 'ghost-skill', disabled: true, level: 'workspace', workspaceId: 'w1' }),
   })).json()
   assert.equal(hide.ok, true)
   const result = await manageTool.definition.execute({ enable: ['ghost-skill'] }, { agent: fakeAgent })
@@ -457,113 +442,45 @@ await check('POST /auto toggles the judge and /state reflects it', async () => {
     body: JSON.stringify({ enabled: false }),
   })).json()
   assert.equal(off.autoJudge, false)
-  const body = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
+  const body = await stateOf('w1')
   assert.equal(body.autoJudge, false)
+  await fetch(base + '/auto', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ enabled: true }),
+  })
 })
-
-await check('a re-judge clears the verdict without touching the hidden list', async () => {
-  const before = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.equal(before.auto.judged, true, 'the session has a verdict to forget')
+await check('a re-judge forgets the verdict and undoes what it hid', async () => {
+  const before = await stateOf('w1')
+  assert.equal(before.workspaceAuto.judged, true, 'the workspace has a verdict to forget')
   const res = await fetch(base + '/rejudge', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-auto' }),
+    body: JSON.stringify({ workspaceId: 'w1' }),
   })
   assert.equal(res.status, 200)
-  const after = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.equal(after.auto.judged, false, 'the verdict is forgotten')
-  const autoNames = before.auto.names ?? []
-  const stillHidden = after.disabled.map(item => item.name)
-  for (const name of autoNames) {
-    assert.equal(stillHidden.includes(name), false, 'the judge list is reverted: ' + name)
+  const after = await stateOf('w1')
+  assert.equal(after.workspaceAuto.judged, false, 'the verdict is forgotten')
+  for (const name of before.workspaceAuto.names ?? []) {
+    assert.equal(after.disabled.some(item => item.name === name), false, 'the judge list is reverted: ' + name)
   }
 })
 
-console.log('[10] workspace-scope judgement')
-await check('POST /auto can move the judge to workspace scope', async () => {
-  const body = await (await fetch(base + '/auto', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ enabled: true, scope: 'workspace' }),
-  })).json()
-  assert.equal(body.autoJudge, true)
-  assert.equal(body.autoJudgeScope, 'workspace')
-  const state = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.equal(state.autoJudgeScope, 'workspace')
-})
-await check('one judgement at workspace scope covers every session of it', async () => {
-  await (await fetch(base + '/session-mode', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-auto', workspaceId: 'w1', independent: false }),
-  })).json()
-  judgeReply = '["alpha"]'
-  await globalProvider.list({ cwd: 'D:/w' })
-  for (const extra of createdProviders.slice(1)) await extra.list({ cwd: 'D:/w' })
-  await new Promise(resolve => setTimeout(resolve, 80))
-  const state = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.equal(state.workspaceAuto.judged, true)
-  assert.deepEqual(state.workspaceAuto.names, ['alpha'])
-  assert.deepEqual(state.disabled.map(item => item.name), ['alpha'], 'the session inherits the workspace set')
-})
-await check('a second trigger does not judge the workspace again', async () => {
-  judgeReply = '["gamma"]'
-  for (const extra of createdProviders.slice(1)) await extra.list({ cwd: 'D:/w' })
-  await new Promise(resolve => setTimeout(resolve, 80))
-  const state = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
-  assert.deepEqual(state.workspaceAuto.names, ['alpha'])
-})
-
-console.log('[11] judging can start from the global provider')
-await check('a global lookup with an agent scope judges that agent', async () => {
-  // Reset to session scope: the previous section left the judge on workspace scope.
-  await (await fetch(base + '/auto', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ enabled: true, scope: 'session' }),
-  })).json()
-  judgeReply = '["alpha"]'
-  await globalProvider.list({ cwd: 'D:/w', scope: globalAgent })
-  await new Promise(resolve => setTimeout(resolve, 80))
-  const state = await (await fetch(base + '/state?sessionId=s-global&cwd=D%3A%2Fw')).json()
-  assert.equal(state.auto.judged, true, 'the fallback trigger works even without an agent provider')
-  assert.deepEqual(state.auto.names, ['alpha'])
-})
-
-console.log('[12] a broken model route is retried a bounded number of times')
-await check('after three failures the session is marked judged and stops retrying', async () => {
+console.log('[10] a broken model route is retried a bounded number of times')
+await check('after three failures the workspace is marked judged and stops retrying', async () => {
+  WORKSPACES.push({ id: 'w2', title: '工作区二', path: 'D:/w2', sessionIds: ['s-down'] })
   llmFails = true
   llmCalls = 0
   for (let round = 0; round < 6; round += 1) {
-    await globalProvider.list({ cwd: 'D:/w', scope: downAgent })
+    await globalProvider.list({ cwd: 'D:/w2', scope: downAgent })
     await new Promise(resolve => setTimeout(resolve, 40))
   }
   llmFails = false
   assert.equal(llmCalls, 3, 'the judge stops after the retry limit')
-  const state = await (await fetch(base + '/state?sessionId=s-down&cwd=D%3A%2Fw')).json()
-  assert.equal(state.auto.judged, true, 'giving up still records a judgement so it never loops')
-  assert.deepEqual(state.auto.names, [])
-})
-
-console.log('[13] stale session records')
-await check('a record whose session no longer exists is listed and can be removed', async () => {
-  await (await fetch(base + '/toggle', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId: 's-gone', name: 'alpha', disabled: true }),
-  })).json()
-  const stale = await (await fetch(base + '/stale')).json()
-  assert.equal(stale.stale.some(row => row.id === 's-gone'), true)
-  assert.equal(stale.stale.find(row => row.id === 's-gone').hidden, 1)
-  assert.equal(stale.stale.some(row => row.id === 's-live'), false, 'a session of the registry is not stale')
-  const pruned = await (await fetch(base + '/prune', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ids: ['s-gone'] }),
-  })).json()
-  assert.deepEqual(pruned.removed, ['s-gone'])
-  const after = await (await fetch(base + '/stale')).json()
-  assert.equal(after.stale.some(row => row.id === 's-gone'), false)
+  const state = await (await fetch(base + '/state?workspaceId=w2&path=' + encodeURIComponent('D:/w2'))).json()
+  assert.equal(state.workspaceAuto.judged, true, 'giving up still records a judgement so it never loops')
+  assert.deepEqual(state.workspaceAuto.names, [])
+  WORKSPACES.pop()
 })
 
 await new Promise(resolve => server.close(resolve))

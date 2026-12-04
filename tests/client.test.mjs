@@ -95,15 +95,12 @@ check('stylesheet is injected exactly once by apply', () => {
   assert.equal(appends.length, 1)
   assert.ok(appends[0].textContent.includes('.ss-backdrop'))
 })
-check('workspace and session menu contributions at order 200', () => {
-  assert.equal(menus.length, 2)
+check('the workspace menu contribution sits at order 200', () => {
+  assert.equal(menus.length, 1, 'sessions are managed from the workspace window only')
   var workspaceMenu = menus.find(entry => entry.target === 'workspace')
-  var sessionMenu = menus.find(entry => entry.target === 'session')
   assert.equal(workspaceMenu.id, 'dsh-skill-scope.open')
   assert.equal(workspaceMenu.order, 200)
-  assert.equal(sessionMenu.id, 'dsh-skill-scope.open-session')
-  assert.equal(sessionMenu.order, 200)
-  assert.equal(sessionMenu.resolve({ sessionId: 's1', displayTitle: 'S' })[0].label, '管理技能使用情况')
+  assert.equal(workspaceMenu.resolve({ workspaceId: 'w1', displayTitle: 'W' })[0].label, '管理技能使用情况')
 })
 check('menu resolves to the documented label', () => {
   const actions = menus.find(entry => entry.target === 'workspace').resolve({ workspaceId: 'w1', path: 'D:/w', displayTitle: 'W' })
