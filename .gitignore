@@ -8,7 +8,3 @@ tests/_render.mjs
 _autoloop/
 tests/_panel_*.html
 tests/_state_global.json
-tests/_panel_ws.html
-tests/_state_ws.json
-tests/_panel_global.html
-tests/_panel_session.html
