@@ -183,11 +183,23 @@ def publish(version: str, archive: Path) -> None:
     notes = (ROOT / ".release-notes.md")
     notes.write_text(f"dsh-skill-scope {version}\n", encoding="utf-8")
     env = net_env()
-    run([
-        str(GH), "release", "create", tag, str(archive),
-        "--repo", f"{OWNER}/{REPO}", "--title", f"v{version}", "--notes-file", str(notes),
-        "--clobber",
+    assets = [str(archive), str(ROOT / "version.json")]
+    repo = f"{OWNER}/{REPO}"
+    created = run([
+        str(GH), "release", "create", tag, *assets,
+        "--repo", repo, "--title", f"v{version}", "--notes-file", str(notes),
     ], env=env, check=False)
+    if created.returncode != 0:
+        if "already exists" in created.stdout:
+            # A tag can be reused: refresh the assets instead of failing.
+            uploaded = run([str(GH), "release", "upload", tag, *assets, "--clobber", "--repo", repo],
+                           env=env, check=False)
+            if uploaded.returncode != 0:
+                say(uploaded.stdout)
+                raise SystemExit("gh release upload 失败：发布没有完成，请检查网络后重试")
+        else:
+            say(created.stdout)
+            raise SystemExit("gh release create 失败：发布没有完成，请检查网络/登录后重试")
     notes.unlink(missing_ok=True)
     ensure_pages()
     say(f"  已发布：https://github.com/{OWNER}/{REPO}/releases/tag/{tag}")

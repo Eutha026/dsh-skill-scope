@@ -1,8 +1,8 @@
 {
-  "version": "0.6.5",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.5.zip",
-  "sha256": "5091216a3be249f62539e4ea686086a7659a9def6667f8c81f05a5f035fa640a",
-  "size": 41918,
-  "notes": "dsh-skill-scope 0.6.5",
-  "pubDate": "2026-12-04T12:14:00Z"
+  "version": "0.6.6",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.6.zip",
+  "sha256": "2bd321778bfa0e8fba12cf56127601c0882772b7539c399c5cdcaa557c564240",
+  "size": 41896,
+  "notes": "自动判断多了一条触发路径：即使每个会话的 provider 没注册成功，全局 provider 也会用当前会话作为作用域触发判断；发布脚本在 gh 失败时不再假装成功。",
+  "pubDate": "2026-12-04T12:17:27Z"
 }

@@ -65,6 +65,15 @@ const fakeAgent = {
   session: fakeSession,
   ctx: { get: name => (name === 'skills' ? ctx.skills : undefined) },
 }
+const globalAgent = {
+  id: 's-global',
+  session: {
+    id: 's-global',
+    snapshotEvents: () => [{ type: 'tool/call' }],
+    requestHeader: () => ({ config: { provider: 'deepseek', model: 'chat' }, title: '全局触发' }),
+  },
+  ctx: { get: () => undefined },
+}
 let judgeReply = '["beta"]'
 const ctx = {
   inject(deps, factory) {
@@ -101,7 +110,11 @@ const ctx = {
   },
   logger: { info() {}, warn() {} },
   agents: {
-    get: id => (id === 's-auto' || id === 'session-s-auto' ? fakeAgent : undefined),
+    get: id => {
+      if (id === 's-auto' || id === 'session-s-auto') return fakeAgent
+      if (id === 's-global') return globalAgent
+      return undefined
+    },
     list: () => [fakeAgent],
   },
   llm: {
@@ -465,6 +478,22 @@ await check('a second trigger does not judge the workspace again', async () => {
   await new Promise(resolve => setTimeout(resolve, 80))
   const state = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
   assert.deepEqual(state.workspaceAuto.names, ['alpha'])
+})
+
+console.log('[11] judging can start from the global provider')
+await check('a global lookup with an agent scope judges that agent', async () => {
+  // Reset to session scope: the previous section left the judge on workspace scope.
+  await (await fetch(base + '/auto', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ enabled: true, scope: 'session' }),
+  })).json()
+  judgeReply = '["alpha"]'
+  await globalProvider.list({ cwd: 'D:/w', scope: globalAgent })
+  await new Promise(resolve => setTimeout(resolve, 80))
+  const state = await (await fetch(base + '/state?sessionId=s-global&cwd=D%3A%2Fw')).json()
+  assert.equal(state.auto.judged, true, 'the fallback trigger works even without an agent provider')
+  assert.deepEqual(state.auto.names, ['alpha'])
 })
 
 await new Promise(resolve => server.close(resolve))
