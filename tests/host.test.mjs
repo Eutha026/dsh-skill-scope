@@ -381,6 +381,8 @@ await check('session rows carry the open report count', async () => {
   const body = await (await fetch(base + '/sessions?workspaceId=w1')).json()
   const row = body.sessions.find(item => item.id === 's-live')
   assert.equal(row.feedback, 1)
+  assert.ok(Array.isArray(row.names), 'rows carry the first hidden names for the list view')
+  assert.ok(row.names.length <= 3)
 })
 await check('POST /feedback-dismiss clears one report', async () => {
   const listed = await (await fetch(base + '/feedback?sessionId=s-live')).json()
@@ -457,6 +459,24 @@ await check('POST /auto toggles the judge and /state reflects it', async () => {
   assert.equal(off.autoJudge, false)
   const body = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
   assert.equal(body.autoJudge, false)
+})
+
+await check('a re-judge clears the verdict without touching the hidden list', async () => {
+  const before = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
+  assert.equal(before.auto.judged, true, 'the session has a verdict to forget')
+  const res = await fetch(base + '/rejudge', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: 's-auto' }),
+  })
+  assert.equal(res.status, 200)
+  const after = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
+  assert.equal(after.auto.judged, false, 'the verdict is forgotten')
+  assert.deepEqual(
+    after.disabled.map(item => item.name),
+    before.disabled.map(item => item.name),
+    'the hiding stays until the judge runs again',
+  )
 })
 
 console.log('[10] workspace-scope judgement')

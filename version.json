@@ -1,8 +1,8 @@
 {
-  "version": "0.6.9",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.9.zip",
-  "sha256": "2fa0a823cf8e257439d0609b7c9bb0662ff42ab2702218b0461b403521454937",
-  "size": 43272,
-  "notes": "区内会话页现在会列出“会话已不存在”的残留记录并允许一键清理（不会自动删），也可只删指定的几条。",
-  "pubDate": "2026-12-04T12:33:10Z"
+  "version": "0.7.0",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.7.0.zip",
+  "sha256": "77185ec7942d30b53a844173a251b3964de7c31ef609da003e8f16cbd3a14a9a",
+  "size": 43856,
+  "notes": "会话行直接显示被隐藏的技能名（最多三个，余下写「等 n 个」）；会话视图新增「重新判断」按钮，跨主题后可重判；/sessions 增加 names 字段。",
+  "pubDate": "2026-12-04T13:57:32Z"
 }

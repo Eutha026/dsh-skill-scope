@@ -12,7 +12,12 @@
       "blank": false,
       "hidden": 2,
       "level": "session",
-      "stub": true
+      "stub": true,
+      "names": [
+        "humanizer",
+        "flue",
+        "github"
+      ]
     },
     {
       "id": "session-e5f6a7b8-2222",
@@ -21,7 +26,12 @@
       "blank": false,
       "hidden": 0,
       "level": "workspace",
-      "stub": false
+      "stub": false,
+      "names": [
+        "humanizer",
+        "flue",
+        "github"
+      ]
     },
     {
       "id": "session-c9d0e1f2-3333",
@@ -30,7 +40,12 @@
       "blank": false,
       "hidden": 2,
       "level": "workspace",
-      "stub": false
+      "stub": false,
+      "names": [
+        "humanizer",
+        "flue",
+        "github"
+      ]
     },
     {
       "id": "session-9a8b7c6d-4444",
@@ -39,7 +54,12 @@
       "blank": false,
       "hidden": 1,
       "level": "session",
-      "stub": false
+      "stub": false,
+      "names": [
+        "humanizer",
+        "flue",
+        "github"
+      ]
     }
   ]
 }
