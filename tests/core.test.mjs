@@ -307,6 +307,16 @@ test('the judge can work at workspace scope', () => {
   assert.deepEqual(workspaceAutoState(toggled, WS).names, ['alpha'])
 })
 
+test('a workspace-level misjudgement is counted on the workspace', () => {
+  let cfg = markWorkspaceJudged(base(), { workspaceId: WS, title: 'W' }, ['alpha'], '2026-01-01T00:00:00.000Z')
+  cfg = recordMisjudge(cfg, { sessionId: 's1', workspaceId: WS }, 'alpha')
+  cfg = recordMisjudge(cfg, { sessionId: 's2', workspaceId: WS }, 'alpha')
+  assert.equal(workspaceAutoState(cfg, WS).misjudge, 2)
+  assert.equal(autoStateOf(cfg, 's1').misjudge, 0, 'the session did not judge anything itself')
+  const untouched = recordMisjudge(cfg, { sessionId: 's1', workspaceId: WS }, 'beta')
+  assert.equal(workspaceAutoState(untouched, WS).misjudge, 2, 'a manually hidden skill is not a misjudgement')
+})
+
 test('the stub description keeps a short purpose excerpt', () => {
   const cfg = normalizeConfig({
     sessions: {

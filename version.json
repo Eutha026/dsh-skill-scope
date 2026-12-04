@@ -1,8 +1,8 @@
 {
-  "version": "0.6.6",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.6.zip",
-  "sha256": "2bd321778bfa0e8fba12cf56127601c0882772b7539c399c5cdcaa557c564240",
-  "size": 41896,
-  "notes": "自动判断多了一条触发路径：即使每个会话的 provider 没注册成功，全局 provider 也会用当前会话作为作用域触发判断；发布脚本在 gh 失败时不再假装成功。",
-  "pubDate": "2026-12-04T12:17:27Z"
+  "version": "0.6.7",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.7.zip",
+  "sha256": "10c99f90980719c7e17675eb24fd046567eec8e2e34b9f29178af956010d2380",
+  "size": 42260,
+  "notes": "工作区级自动判断的误判现在记在工作区上（不再丢失），会话行显示的是会话+工作区合计。",
+  "pubDate": "2026-12-04T12:22:16Z"
 }
