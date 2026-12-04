@@ -65,6 +65,15 @@ const fakeAgent = {
   session: fakeSession,
   ctx: { get: name => (name === 'skills' ? ctx.skills : undefined) },
 }
+const downAgent = {
+  id: 's-down',
+  session: {
+    id: 's-down',
+    snapshotEvents: () => [{ type: 'tool/call' }],
+    requestHeader: () => ({ config: { provider: 'deepseek', model: 'chat' }, title: '断线测试' }),
+  },
+  ctx: { get: () => undefined },
+}
 const globalAgent = {
   id: 's-global',
   session: {
@@ -75,6 +84,8 @@ const globalAgent = {
   ctx: { get: () => undefined },
 }
 let judgeReply = '["beta"]'
+let llmFails = false
+let llmCalls = 0
 const ctx = {
   inject(deps, factory) {
     if (deps.includes('workspaceRegistry')) factory({ workspaceRegistry: { list: () => WORKSPACES } })
@@ -113,12 +124,15 @@ const ctx = {
     get: id => {
       if (id === 's-auto' || id === 'session-s-auto') return fakeAgent
       if (id === 's-global') return globalAgent
+      if (id === 's-down') return downAgent
       return undefined
     },
     list: () => [fakeAgent],
   },
   llm: {
     stream() {
+      llmCalls += 1
+      if (llmFails) throw new Error('route is down')
       return (async function* generate() {
         yield { type: 'text-delta', index: 0, text: judgeReply }
       })()
@@ -494,6 +508,21 @@ await check('a global lookup with an agent scope judges that agent', async () =>
   const state = await (await fetch(base + '/state?sessionId=s-global&cwd=D%3A%2Fw')).json()
   assert.equal(state.auto.judged, true, 'the fallback trigger works even without an agent provider')
   assert.deepEqual(state.auto.names, ['alpha'])
+})
+
+console.log('[12] a broken model route is retried a bounded number of times')
+await check('after three failures the session is marked judged and stops retrying', async () => {
+  llmFails = true
+  llmCalls = 0
+  for (let round = 0; round < 6; round += 1) {
+    await globalProvider.list({ cwd: 'D:/w', scope: downAgent })
+    await new Promise(resolve => setTimeout(resolve, 40))
+  }
+  llmFails = false
+  assert.equal(llmCalls, 3, 'the judge stops after the retry limit')
+  const state = await (await fetch(base + '/state?sessionId=s-down&cwd=D%3A%2Fw')).json()
+  assert.equal(state.auto.judged, true, 'giving up still records a judgement so it never loops')
+  assert.deepEqual(state.auto.names, [])
 })
 
 await new Promise(resolve => server.close(resolve))

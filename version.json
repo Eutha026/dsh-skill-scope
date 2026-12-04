@@ -1,8 +1,8 @@
 {
-  "version": "0.6.7",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.7.zip",
-  "sha256": "10c99f90980719c7e17675eb24fd046567eec8e2e34b9f29178af956010d2380",
-  "size": 42260,
-  "notes": "工作区级自动判断的误判现在记在工作区上（不再丢失），会话行显示的是会话+工作区合计。",
-  "pubDate": "2026-12-04T12:22:16Z"
+  "version": "0.6.8",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.8.zip",
+  "sha256": "7c35c94f1b6cf1ffe0c6dd019f1af24de59efd34944429df5c476580cb5fbab2",
+  "size": 42512,
+  "notes": "自动判断遇到模型通道故障时最多重试 3 次，之后记为已判并停止，避免每轮请求都白打一次模型。",
+  "pubDate": "2026-12-04T12:27:44Z"
 }
