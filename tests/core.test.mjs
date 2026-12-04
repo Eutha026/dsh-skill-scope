@@ -20,6 +20,7 @@ import {
   hasSessionEntry,
   markAutoJudged,
   markWorkspaceJudged,
+  removeSessions,
   workspaceAutoState,
   recordMisjudge,
 } from '../lib/core.js'
@@ -305,6 +306,18 @@ test('the judge can work at workspace scope', () => {
   const toggled = toggleInConfig(cfg, { workspaceId: WS }, 'beta', true, { description: 'B' }, '2026-01-02T00:00:00.000Z')
   assert.deepEqual(toggled.workspaces[WS].auto.names, ['alpha'])
   assert.deepEqual(workspaceAutoState(toggled, WS).names, ['alpha'])
+})
+
+test('stale session records can be removed by id', () => {
+  let cfg = markAutoJudged(base(), { sessionId: 'gone', workspaceId: WS }, ['alpha'], '2026-01-01T00:00:00.000Z')
+  cfg = { ...cfg, feedback: [{ at: 't', sessionId: 'gone', skill: 'alpha', why: 'x' }] }
+  const result = removeSessions(cfg, ['session-gone'])
+  assert.deepEqual(result.removed, ['gone'], 'either spelling targets the same record')
+  assert.equal(hasSessionEntry(result.config, 'gone'), false)
+  assert.deepEqual(result.config.feedback, [], 'the feedback of a dead session goes with it')
+  const untouched = removeSessions(cfg, [])
+  assert.deepEqual(untouched.removed, [])
+  assert.equal(hasSessionEntry(untouched.config, 'gone'), true)
 })
 
 test('a workspace-level misjudgement is counted on the workspace', () => {

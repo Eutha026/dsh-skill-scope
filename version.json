@@ -1,8 +1,8 @@
 {
-  "version": "0.6.8",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.8.zip",
-  "sha256": "7c35c94f1b6cf1ffe0c6dd019f1af24de59efd34944429df5c476580cb5fbab2",
-  "size": 42512,
-  "notes": "自动判断遇到模型通道故障时最多重试 3 次，之后记为已判并停止，避免每轮请求都白打一次模型。",
-  "pubDate": "2026-12-04T12:27:44Z"
+  "version": "0.6.9",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.9.zip",
+  "sha256": "2fa0a823cf8e257439d0609b7c9bb0662ff42ab2702218b0461b403521454937",
+  "size": 43272,
+  "notes": "区内会话页现在会列出“会话已不存在”的残留记录并允许一键清理（不会自动删），也可只删指定的几条。",
+  "pubDate": "2026-12-04T12:33:10Z"
 }

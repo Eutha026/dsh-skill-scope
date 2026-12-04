@@ -525,6 +525,27 @@ await check('after three failures the session is marked judged and stops retryin
   assert.deepEqual(state.auto.names, [])
 })
 
+console.log('[13] stale session records')
+await check('a record whose session no longer exists is listed and can be removed', async () => {
+  await (await fetch(base + '/toggle', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: 's-gone', name: 'alpha', disabled: true }),
+  })).json()
+  const stale = await (await fetch(base + '/stale')).json()
+  assert.equal(stale.stale.some(row => row.id === 's-gone'), true)
+  assert.equal(stale.stale.find(row => row.id === 's-gone').hidden, 1)
+  assert.equal(stale.stale.some(row => row.id === 's-live'), false, 'a session of the registry is not stale')
+  const pruned = await (await fetch(base + '/prune', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ids: ['s-gone'] }),
+  })).json()
+  assert.deepEqual(pruned.removed, ['s-gone'])
+  const after = await (await fetch(base + '/stale')).json()
+  assert.equal(after.stale.some(row => row.id === 's-gone'), false)
+})
+
 await new Promise(resolve => server.close(resolve))
 
 if (failures.length > 0) {
