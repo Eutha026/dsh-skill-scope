@@ -38,7 +38,8 @@ await check('exports name/inject/version', () => {
 
 const REAL_SKILLS = [
   { name: 'alpha', description: 'Alpha skill', source: 'user-dsh', invocation: { modelInvocable: true, userInvocable: true } },
-  { name: 'beta', description: 'Beta skill', source: 'bundled', invocation: { modelInvocable: true, userInvocable: true } },
+  { name: 'beta', description: 'Beta skill', source: 'user-dsh', invocation: { modelInvocable: true, userInvocable: true } },
+  { name: 'gamma', description: 'Bundled skill', source: 'bundled', invocation: { modelInvocable: true, userInvocable: true } },
 ]
 
 const disposers = []
@@ -102,13 +103,14 @@ await check('GET /state lists both skills, none hidden', async () => {
   const state = await (await fetch(base + '/state?workspaceId=w1&title=W&path=D%3A%2Fw')).json()
   assert.deepEqual(state.skills.map(s => s.name), ['alpha', 'beta'])
   assert.deepEqual(state.disabled, [])
+  assert.deepEqual(state.bundledSkills, ['gamma'])
   assert.equal(state.level, 'global')
 })
 await check('POST /toggle hides beta for the workspace', async () => {
   const response = await fetch(base + '/toggle', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: 'beta', disabled: true, level: 'workspace', workspaceId: 'w1', workspaceTitle: 'W', workspacePath: 'D:/w', description: 'Beta skill', source: 'bundled' }),
+    body: JSON.stringify({ name: 'beta', disabled: true, level: 'workspace', workspaceId: 'w1', workspaceTitle: 'W', workspacePath: 'D:/w', description: 'Beta skill', source: 'user-dsh' }),
   })
   const state = await response.json()
   assert.equal(state.ok, true)
@@ -200,10 +202,56 @@ await check('POST /prune removes records for dead sessions', async () => {
   assert.deepEqual(Object.keys(raw.sessions), ['s-live'])
 })
 
-server.close()
 await rm(home, { recursive: true, force: true })
 
 console.log('')
+console.log('[7] session surface')
+await check('GET /sessions without a workspace is rejected', async () => {
+  const response = await fetch(base + '/sessions')
+  assert.equal(response.status, 400)
+})
+await check('POST /session-bulk none hides every managed skill in that session', async () => {
+  const response = await fetch(base + '/session-bulk', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', action: 'none' }),
+  })
+  const body = await response.json()
+  assert.equal(body.ok, true)
+  assert.equal(body.hidden, 2)
+  const state = await (await fetch(base + '/state?workspaceId=w1&sessionId=s-live&path=D%3A%2Fw')).json()
+  assert.deepEqual(state.skills, [])
+  assert.deepEqual(state.disabled.map(s => s.name), ['alpha', 'beta'])
+})
+await check('POST /session-bulk all reopens that session', async () => {
+  await fetch(base + '/session-bulk', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', action: 'all' }),
+  })
+  const state = await (await fetch(base + '/state?workspaceId=w1&sessionId=s-live&path=D%3A%2Fw')).json()
+  assert.equal(state.disabled.length, 0)
+})
+await check('POST /stub makes the shadow visible again without content', async () => {
+  await fetch(base + '/toggle', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'alpha', disabled: true, level: 'session', sessionId: 's-live', workspaceId: 'w1' }),
+  })
+  const off = await provider.list({ cwd: 'D:/w', scope: { session: { id: 's-live' } } })
+  assert.equal(off[0].invocation.modelInvocable, false)
+  await fetch(base + '/stub', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', enabled: true }),
+  })
+  const on = await provider.list({ cwd: 'D:/w', scope: { session: { id: 's-live' } } })
+  assert.equal(on[0].invocation.modelInvocable, true)
+  assert.match(on[0].description, /已隐藏/)
+})
+
+await new Promise(resolve => server.close(resolve))
+
 if (failures.length > 0) {
   console.log('FAILED ' + failures.length)
   process.exitCode = 1

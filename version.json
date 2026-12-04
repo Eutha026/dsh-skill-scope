@@ -1,8 +1,8 @@
 {
-  "version": "0.1.4",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.1.4.zip",
-  "sha256": "b39aaba01c26229782e95c25cc83a149760900db6e0c0f0a9257b874389085e2",
-  "size": 24013,
-  "notes": "从会话入口打开面板时默认落在「仅本会话」，避免误改整个工作区。",
-  "pubDate": "2026-12-03T21:27:02Z"
+  "version": "0.2.0",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.2.0.zip",
+  "sha256": "6e0cf34aa3e386a99d24d470355d35a01afb22127ce09658d5f8680df72d52aa",
+  "size": 27208,
+  "notes": "新增「全部会话」总览（一键全开/全关）、桩模式（隐藏技能改名后仍可被模型察觉）、自带技能不参与管理。",
+  "pubDate": "2026-12-04T09:21:13Z"
 }

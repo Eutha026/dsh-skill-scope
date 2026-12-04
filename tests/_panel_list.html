@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1b1e; }
+  body { display: flex; align-items: center; justify-content: center; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+  .ss-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px}
+.ss-card{width:min(760px,100%);max-height:82vh;display:flex;flex-direction:column;background:#1e1f22;color:#e6e8eb;border:1px solid #33363b;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5);font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
+.ss-head{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid #2e3136;background:#232428}
+.ss-title{font-size:15px;font-weight:600}
+.ss-sub{color:#8b929c;font-size:12px;margin-top:2px;word-break:break-all}
+.ss-x{margin-left:auto;background:transparent;border:0;color:#9aa2ad;font-size:18px;cursor:pointer;line-height:1;padding:2px 4px;border-radius:6px}
+.ss-x:hover{background:#33363b;color:#fff}
+.ss-tabs{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid #2e3136;background:#202124}
+.ss-tab{background:#26282c;border:1px solid #34373c;color:#b9c0c9;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}
+.ss-tab.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
+.ss-tab:disabled{opacity:.5;cursor:default}
+.ss-note{padding:8px 16px;color:#8b929c;font-size:12px;border-bottom:1px solid #26282c}
+.ss-search{margin:10px 16px;display:flex;gap:8px}
+.ss-search input{flex:1;background:#17181b;border:1px solid #33363b;border-radius:8px;color:#e6e8eb;padding:6px 10px;font:inherit;outline:none}
+.ss-search input:focus{border-color:#2f6feb}
+.ss-count{color:#8b929c;font-size:12px;align-self:center;white-space:nowrap}
+.ss-list{flex:1 1 auto;overflow:auto;padding:0 8px 8px}
+.ss-row{display:flex;gap:10px;padding:8px 8px;border-radius:8px;align-items:flex-start}
+.ss-row:hover{background:#26282c}
+.ss-row input{margin-top:3px;width:15px;height:15px;accent-color:#2f6feb;flex:0 0 auto;cursor:pointer}
+.ss-body{min-width:0;flex:1 1 auto}
+.ss-name{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ss-pill{font-size:10px;font-weight:500;color:#9aa2ad;border:1px solid #3a3d43;border-radius:999px;padding:0 6px;line-height:16px}
+.ss-pill.hidden{color:#ffb454;border-color:#6b5124}
+.ss-desc{color:#8b929c;font-size:12px;line-height:1.45;margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.9em}
+.ss-row.off .ss-name{color:#7d848e;text-decoration:line-through;text-decoration-color:#565b63}
+.ss-stubrow{display:flex;align-items:flex-start;gap:7px;margin:0 16px 8px;font-size:11px;line-height:1.5;color:#9aa0a8;cursor:pointer}
+.ss-sess{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #2c2f34;border-radius:8px;background:#1b1c1f;margin:0 0 7px}
+.ss-sess .t{flex:1 1 auto;min-width:0;cursor:pointer}
+.ss-sess .t b{display:block;font-size:12.5px;color:#e8eaed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-sess .t span{font-size:10.5px;color:#7d848e}
+.ss-sess .t:hover b{color:#5aa9e6;text-decoration:underline}
+.ss-sess button{font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid #34383e;background:#24262a;color:#c9ced6;cursor:pointer}
+.ss-sess button:hover{border-color:#4a4f57}
+.ss-sess .stub{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#8a9099;cursor:pointer}
+.ss-empty{padding:28px 16px;text-align:center;color:#7d848e}
+.ss-foot{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid #2e3136;background:#202124;color:#7d848e;font-size:11px}
+.ss-foot .grow{flex:1 1 auto}
+.ss-status{color:#9aa2ad;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ss-upd{background:#26282c;border:1px solid #3a3d43;color:#c9ced6;border-radius:6px;padding:2px 9px;font:inherit;cursor:pointer}
+.ss-upd:hover:not(:disabled){border-color:#4a4e55;color:#fff}
+.ss-upd.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
+.ss-upd:disabled{opacity:.55;cursor:default}
+.ss-err{color:#ff8b8b}
+</style></head><body><div class="ss-backdrop"><div class="ss-card" role="dialog" aria-label="技能使用范围"><div class="ss-head"><div><div class="ss-title">技能使用范围</div><div class="ss-sub">演示工作区 · D:\项目\演示工作区</div></div><button class="ss-x" title="关闭" data-h="0">×</button></div><div class="ss-tabs"><button class="ss-tab on" data-h="1">全部会话</button><button class="ss-tab" data-h="2">本工作区</button><button class="ss-tab" data-h="3">全局默认</button></div><div class="ss-note">按会话管理：点标题进入该会话的技能清单；全开/全关一次改掉该会话的全部开关。插件自带技能不参与管理。</div><div class="ss-list"><div class="ss-empty">正在读取会话…</div></div><div class="ss-foot"><span>v0.1.0</span><span>本项目前隐藏了 2 个技能</span><span class="grow"></span><button class="ss-upd" data-h="4">检查更新</button><span>By Eutha &amp; 大肥鱼施工队</span></div></div></div></body></html>

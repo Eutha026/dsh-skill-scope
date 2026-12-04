@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "workspaceId": "ws-demo",
+  "workspaceTitle": "演示工作区",
+  "level": "workspace",
+  "hidden": 0,
+  "sessions": [
+    {
+      "id": "session-6f1a2c9e-8d31-4b77-9a20-5c8e7a4411aa",
+      "title": "滚滚长江图像描摹改良",
+      "updatedAt": 1764800000000,
+      "hidden": 2,
+      "level": "session",
+      "stub": true,
+      "blank": false
+    },
+    {
+      "id": "session-1d33aa70-2f45-4c19-bb81-07e2f9c03d12",
+      "title": "讨论一下渲染管线",
+      "updatedAt": 1764700000000,
+      "hidden": 0,
+      "level": "workspace",
+      "stub": false,
+      "blank": false
+    },
+    {
+      "id": "session-88c0be11-6a2e-49d1-8f34-3b7f0d2e91c5",
+      "title": "（未命名会话）",
+      "updatedAt": 1764600000000,
+      "hidden": 36,
+      "level": "session",
+      "stub": false,
+      "blank": false
+    }
+  ]
+}
