@@ -1,8 +1,8 @@
 {
-  "version": "0.9.3",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.3.zip",
-  "sha256": "4253e2e92d32d39c4b4997b8232d9de4c4fecf25732c44873fa34eda5a933b65",
-  "size": 44676,
-  "notes": "返回按钮移到标签行右侧；移除全部桩模式开关，桩模式恒开。",
-  "pubDate": "2026-12-04T17:14:49Z"
+  "version": "0.9.4",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.4.zip",
+  "sha256": "8b3c51edb38bd97ef69746ab2cfb92ca05d59c9d9dcc3758bfeba665d68f7b48",
+  "size": 44685,
+  "notes": "菜单项加三条横线图标；删除三行层级说明，原位置改放自动判断（全局可切判到哪一层、工作区可重新判断）。",
+  "pubDate": "2026-12-04T17:28:13Z"
 }

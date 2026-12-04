@@ -109,11 +109,13 @@ check('menu resolves to the documented label', () => {
   actions[0].run()
 })
 check('overlay is injected into shell.overlay', () => {
-  assert.deepEqual(injected, ['shell.overlay'])
-  assert.equal(slots.length, 1)
-  assert.equal(slots[0].definition.name, 'shell.overlay')
-  assert.equal(slots[0].definition.id, 'dsh-skill-scope.panel')
-  assert.equal(typeof slots[0].component, 'function')
+  assert.deepEqual(injected, ['contextMenu.icon', 'shell.overlay'])
+  assert.equal(slots.length, 2)
+  const icon = slots.find(entry => entry.definition.name === 'contextMenu.icon')
+  assert.equal(icon.definition.key, 'dsh-skill-scope.manage')
+  const overlay = slots.find(entry => entry.definition.name === 'shell.overlay')
+  assert.equal(overlay.definition.id, 'dsh-skill-scope.panel')
+  assert.equal(typeof overlay.component, 'function')
 })
 
 console.log('')
