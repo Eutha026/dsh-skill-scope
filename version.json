@@ -1,8 +1,8 @@
 {
-  "version": "0.7.2",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.7.2.zip",
-  "sha256": "5fcc6b7a0dcc744c985608a730b1b4192eaee05b9986f363db63ce0ca9184798",
-  "size": 43948,
-  "notes": "修复自动判断永不触发：按会话 id 的多种写法查找 agent（之前只认其中一种，重启后判定一次都不跑）。",
-  "pubDate": "2026-12-04T14:08:43Z"
+  "version": "0.7.3",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.7.3.zip",
+  "sha256": "02b0c897b1ff8c081c7cfb00fb1783f4c07a3ab84b19c69492bad2169372d310",
+  "size": 44050,
+  "notes": "dsh-skill-scope 0.7.3",
+  "pubDate": "2026-12-04T14:18:37Z"
 }
