@@ -10,13 +10,13 @@
       "title": "滚滚长江图像描摹改良",
       "updatedAt": "2026-12-04T09:12:00.000Z",
       "blank": false,
-      "hidden": 2,
+      "hidden": 8,
       "level": "session",
       "stub": true,
       "names": [
-        "humanizer",
-        "flue",
-        "github"
+        "academic-chart-layout",
+        "ai-logo-maker",
+        "ecommerce-listing-image-set"
       ]
     },
     {
@@ -24,13 +24,13 @@
       "title": "讨论一下渲染管线",
       "updatedAt": "2026-12-03T21:40:00.000Z",
       "blank": false,
-      "hidden": 0,
+      "hidden": 4,
       "level": "workspace",
       "stub": false,
       "names": [
         "humanizer",
-        "flue",
-        "github"
+        "llm-wiki",
+        "pixel-perfect"
       ]
     },
     {
