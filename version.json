@@ -1,8 +1,8 @@
 {
-  "version": "0.9.6",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.6.zip",
-  "sha256": "fa85278f133de7915b6579a57096d3515198fdc95d83101fc87e628fb27d1fcf",
-  "size": 46177,
-  "notes": "区内会话支持按标题/id 搜索；工作区与会话视图加入全开/全关（关闭状态对以后新装的技能同样生效）；三页搜索框位置统一。",
-  "pubDate": "2026-12-04T18:14:32Z"
+  "version": "1.0.0",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-1.0.0.zip",
+  "sha256": "a99544ada33b84d43b20a85fd5f905109cf9dba27703d4ffb44b5c0491612020",
+  "size": 46243,
+  "notes": "v1.0：工作区/会话两级控制、自动判断、桩模式、模型反馈与全开全关。",
+  "pubDate": "2026-12-04T18:24:15Z"
 }
