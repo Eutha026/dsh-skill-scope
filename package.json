@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-scope",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "private": true,
   "type": "module",
   "description": "按工作区/会话隐藏技能的 DSH 插件：不移动任何文件，只让指定的技能在这些作用域里对模型与用户都不存在。",

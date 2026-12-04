@@ -49,6 +49,17 @@ test('long descriptions are trimmed', () => {
   assert.ok(alpha.description.endsWith('…'))
 })
 
+test('DSH plumbing and everyday tools are never candidates', () => {
+  const picked = pickAutoCandidates([
+    { name: 'dsh-doc', description: 'D' },
+    { name: 'dsh-plugin-studio', description: 'P' },
+    { name: 'github', description: 'G' },
+    { name: 'office-xlsx', description: 'O' },
+    { name: 'image-tracer', description: 'I' },
+  ])
+  assert.deepEqual(picked.map(item => item.name), ['image-tracer'])
+})
+
 console.log('[2] prompt')
 test('the prompt lists every candidate and asks for JSON only', () => {
   const prompt = buildJudgePrompt({

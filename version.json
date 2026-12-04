@@ -1,8 +1,8 @@
 {
-  "version": "0.8.1",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.8.1.zip",
-  "sha256": "7c8dda2b2c8f2f6cc2df33244a93774e398dbb7ec74f42ee60cada9aaf3f578b",
-  "size": 44362,
-  "notes": "自动判断改为工作区视角：提示词带上工作区名、路径与同工作区其它会话标题；工作区里只要有一条会话在做某类工作，该类技能就保留。",
-  "pubDate": "2026-12-04T15:28:15Z"
+  "version": "0.8.2",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.8.2.zip",
+  "sha256": "b8cbf2ccd4aa7c2139703462aff0879ba39bd854b3dca2eb7353b9b71019019c",
+  "size": 44608,
+  "notes": "自动判断新增保护名单：dsh-* 自身技能与 github / code-review / office* / token-efficient-dev 等日常工具永不自动关闭。",
+  "pubDate": "2026-12-04T15:32:57Z"
 }
