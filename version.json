@@ -1,8 +1,8 @@
 {
-  "version": "0.9.4",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.4.zip",
-  "sha256": "8b3c51edb38bd97ef69746ab2cfb92ca05d59c9d9dcc3758bfeba665d68f7b48",
-  "size": 44685,
-  "notes": "菜单项加三条横线图标；删除三行层级说明，原位置改放自动判断（全局可切判到哪一层、工作区可重新判断）。",
-  "pubDate": "2026-12-04T17:28:13Z"
+  "version": "0.9.5",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.5.zip",
+  "sha256": "20ddcd5420faf0858e2a1876fe1efa871986e65791b28116517d22a03ce89aca",
+  "size": 44761,
+  "notes": "面板高度固定，切换页签不再跳动；会话列表在剩余空间内滚动。",
+  "pubDate": "2026-12-04T17:30:52Z"
 }
