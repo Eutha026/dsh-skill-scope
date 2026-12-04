@@ -167,12 +167,13 @@ test('stubs are on by default, so the model still sees the name', () => {
     assert.equal(shadow.metadata.stub, true)
   }
 })
-test('turning stubs off hides the name from both surfaces', () => {
+test('stubs cannot be turned off', () => {
   const cfg = setStubInConfig(normalizeConfig({ global: { disabled: ['a'] } }), {}, false)
+  assert.equal(resolveScope(cfg, {}).stub, true)
   const shadows = shadowCandidates(cfg, {})
   assert.equal(shadows.length, 1)
-  assert.equal(shadows[0].invocation.modelInvocable, false)
-  assert.equal(shadows[0].metadata.stub, false)
+  assert.equal(shadows[0].invocation.modelInvocable, true)
+  assert.equal(shadows[0].metadata.stub, true)
 })
 test('rank beats every filesystem layer and the runtime layer', () => {
   assert.ok(RANK < 100 && RANK < 250 && RANK < 600)

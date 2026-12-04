@@ -329,7 +329,7 @@ await check('POST /session-bulk all reopens that session', async () => {
   const state = await (await fetch(base + '/state?workspaceId=w1&sessionId=s-live&path=D%3A%2Fw')).json()
   assert.equal(state.disabled.length, 0)
 })
-await check('POST /stub makes the shadow visible again without content', async () => {
+await check('POST /stub leaves stubs on because the switch is gone', async () => {
   await fetch(base + '/toggle', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -342,8 +342,8 @@ await check('POST /stub makes the shadow visible again without content', async (
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ sessionId: 's-live', workspaceId: 'w1', enabled: false }),
   })
-  const silent = await globalProvider.list({ cwd: 'D:/w', scope: { session: { id: 's-live' } } })
-  assert.equal(silent[0].invocation.modelInvocable, false)
+  const stillOn = await globalProvider.list({ cwd: 'D:/w', scope: { session: { id: 's-live' } } })
+  assert.equal(stillOn[0].invocation.modelInvocable, true, 'stubs are always on')
   await fetch(base + '/stub', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
