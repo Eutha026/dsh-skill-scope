@@ -75,7 +75,17 @@ const ctx = {
   effect(fn) { return fn() },
   contextMenus: { register: contribution => { menus.push(contribution); return () => {} } },
   slots: {
-    inject(name, factory) { injected.push(name); return factory() },
+    inject(name, factory) {
+      injected.push(name)
+      const produced = factory()
+      // A slot injector may be a generator that yields registrations.
+      if (produced && typeof produced.next === 'function') {
+        let step = produced.next()
+        while (step.done !== true) step = produced.next()
+        return () => {}
+      }
+      return produced
+    },
     register: (definition, component) => { slots.push({ definition, component }); return () => {} },
   },
 }

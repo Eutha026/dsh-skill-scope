@@ -1,8 +1,8 @@
 {
-  "version": "0.2.0",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.2.0.zip",
-  "sha256": "6e0cf34aa3e386a99d24d470355d35a01afb22127ce09658d5f8680df72d52aa",
-  "size": 27208,
-  "notes": "新增「全部会话」总览（一键全开/全关）、桩模式（隐藏技能改名后仍可被模型察觉）、自带技能不参与管理。",
-  "pubDate": "2026-12-04T09:21:13Z"
+  "version": "0.2.1",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.2.1.zip",
+  "sha256": "a8df1d84e5bea4f10f580198bb1d9cbe6b56bbdec70d4cc67d23f0837d6a7a1e",
+  "size": 27829,
+  "notes": "修面板打不开的诊断与注册：浮层改用标准 injector 写法、会话行点击 bug、客户端心跳与错误上报。",
+  "pubDate": "2026-12-04T09:29:26Z"
 }
