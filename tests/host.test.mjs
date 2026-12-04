@@ -566,6 +566,29 @@ await check('a record whose session no longer exists is listed and can be remove
   assert.equal(after.stale.some(row => row.id === 's-gone'), false)
 })
 
+console.log('[14] closing a whole level')
+await check('bulk close hides every catalog skill and reopening clears it', async () => {
+  const closed = await (await fetch(base + '/bulk', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ workspaceId: 'w1', action: 'none', title: 'W1', path: 'D:/w' }),
+  })).json()
+  assert.equal(closed.ok, true)
+  assert.ok(closed.count >= 2, 'the catalog was read: ' + closed.count)
+  const state = await (await fetch(base + '/state?workspaceId=w1&cwd=D%3A%2Fw')).json()
+  assert.equal(state.allOff, true)
+  assert.ok(state.disabled.length >= 2, 'all manageable skills are hidden')
+  const reopened = await (await fetch(base + '/bulk', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ workspaceId: 'w1', action: 'all' }),
+  })).json()
+  assert.equal(reopened.ok, true)
+  const after = await (await fetch(base + '/state?workspaceId=w1&cwd=D%3A%2Fw')).json()
+  assert.equal(after.allOff, false)
+  assert.equal(after.disabled.length, 0)
+})
+
 await new Promise(resolve => server.close(resolve))
 
 if (failures.length > 0) {

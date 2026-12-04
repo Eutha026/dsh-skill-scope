@@ -24,6 +24,8 @@ import {
   removeSessions,
   workspaceAutoState,
   recordMisjudge,
+  setAllOff,
+  hiddenNames,
 } from '../lib/core.js'
 
 let passed = 0
@@ -367,5 +369,33 @@ if (failures.length > 0) {
   console.log('FAILED ' + failures.length + ' / ' + (passed + failures.length))
   process.exitCode = 1
 } else {
+  console.log('[10] closing everything stays closed for future skills')
+  test('a closed level hides skills installed later', () => {
+    let cfg = emptyConfig()
+    cfg = setAllOff(cfg, { level: 'workspace', workspaceId: 'w1', title: 'W' }, true, ['alpha', 'beta'])
+    assert.equal(resolveScope(cfg, { workspaceId: 'w1' }).allOff, true, 'workspace records the closed state')
+    assert.deepEqual(hiddenNames(cfg, { workspaceId: 'w1' }, ['alpha', 'beta', 'gamma-new']).sort(),
+      ['alpha', 'beta', 'gamma-new'], 'a skill installed later is hidden too')
+    assert.equal(shadowCandidates(cfg, { workspaceId: 'w1' }, ['alpha', 'beta', 'gamma-new']).length, 3,
+      'a skill installed later still gets a stub')
+  })
+  test('switching one on while closed makes it an exception', () => {
+    let cfg = emptyConfig()
+    cfg = setAllOff(cfg, { level: 'workspace', workspaceId: 'w1' }, true, ['alpha', 'beta'])
+    cfg = toggleInConfig(cfg, { level: 'workspace', workspaceId: 'w1' }, 'beta', false, { description: 'B' })
+    assert.deepEqual(hiddenNames(cfg, { workspaceId: 'w1' }, ['alpha', 'beta', 'gamma-new']).sort(),
+      ['alpha', 'gamma-new'], 'the exception stays visible')
+    cfg = toggleInConfig(cfg, { level: 'workspace', workspaceId: 'w1' }, 'beta', true, {})
+    assert.deepEqual(hiddenNames(cfg, { workspaceId: 'w1' }, ['alpha', 'beta']).sort(),
+      ['alpha', 'beta'], 'switching it off again drops the exception')
+  })
+  test('reopening clears the closed state', () => {
+    let cfg = emptyConfig()
+    cfg = setAllOff(cfg, { level: 'workspace', workspaceId: 'w1' }, true, ['alpha', 'beta'])
+    cfg = setAllOff(cfg, { level: 'workspace', workspaceId: 'w1' }, false, [])
+    assert.equal(resolveScope(cfg, { workspaceId: 'w1' }).allOff, false, 'reopening clears the state')
+    assert.deepEqual(hiddenNames(cfg, { workspaceId: 'w1' }, ['alpha', 'beta']), [], 'nothing stays hidden')
+  })
+
   console.log('ALL PASS (' + passed + ')')
 }

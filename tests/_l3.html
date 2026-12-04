@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1b1e; }
+  body { display: flex; align-items: center; justify-content: center; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+  .ss-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px}
+.ss-card{width:min(760px,100%);height:min(680px,82vh);max-height:82vh;display:flex;flex-direction:column;background:#1e1f22;color:#e6e8eb;border:1px solid #33363b;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5);font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
+.ss-head{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid #2e3136;background:#232428}
+.ss-title{font-size:15px;font-weight:600}
+.ss-sub{color:#8b929c;font-size:12px;margin-top:2px;word-break:break-all}
+.ss-x{margin-left:auto;background:transparent;border:0;color:#9aa2ad;font-size:18px;cursor:pointer;line-height:1;padding:2px 4px;border-radius:6px}
+.ss-x:hover{background:#33363b;color:#fff}
+.ss-tabs{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid #2e3136;background:#202124}
+.ss-tab{background:#26282c;border:1px solid #34373c;color:#b9c0c9;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}
+.ss-tab.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
+.ss-tab:disabled{opacity:.5;cursor:default}
+.ss-search{margin:10px 16px;display:flex;gap:8px}
+.ss-search input{flex:1;background:#17181b;border:1px solid #33363b;border-radius:8px;color:#e6e8eb;padding:6px 10px;font:inherit;outline:none}
+.ss-search input:focus{border-color:#2f6feb}
+.ss-count{color:#8b929c;font-size:12px;align-self:center;white-space:nowrap}
+.ss-list{flex:1 1 auto;overflow:auto;padding:0 8px 8px}
+.ss-row{display:flex;gap:10px;padding:8px 8px;border-radius:8px;align-items:flex-start}
+.ss-row:hover{background:#26282c}
+.ss-row input{margin-top:3px;width:15px;height:15px;accent-color:#2f6feb;flex:0 0 auto;cursor:pointer}
+.ss-body{min-width:0;flex:1 1 auto}
+.ss-name{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ss-pill{font-size:10px;font-weight:500;color:#9aa2ad;border:1px solid #3a3d43;border-radius:999px;padding:0 6px;line-height:16px}
+.ss-pill.hidden{color:#ffb454;border-color:#6b5124}
+.ss-desc{color:#8b929c;font-size:12px;line-height:1.45;margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.9em}
+.ss-row.off .ss-name{color:#7d848e;text-decoration:line-through;text-decoration-color:#565b63}
+.ss-inline{display:flex;align-items:center;gap:6px;font-size:11px;color:#c9ced6;cursor:pointer}
+.ss-inline input{width:14px;height:14px;accent-color:#2f6feb}
+.ss-judgesep{color:#6f757d}
+.ss-back{margin-left:auto;font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid #34383e;background:#24262a;color:#c9ced6;cursor:pointer}
+.ss-back:hover{border-color:#4a4f57}
+.ss-judgerow{display:flex;align-items:center;gap:10px;margin:8px 16px;color:#9aa0a8;font-size:11px;line-height:1.5}
+.ss-mini{background:#24262a;border:1px solid #33363c;color:#c9ced6;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer}
+.ss-mini:hover{border-color:#4a7fd4;color:#fff}
+.ss-scopenote{white-space:nowrap}
+.ss-scopebtn{background:#24262a;border:1px solid #34373c;color:#c9ced6;font-size:11px;padding:2px 9px;border-radius:11px;cursor:pointer}
+.ss-scopebtn.on{background:#3b6ea5;border-color:#4b83c0;color:#fff}
+.ss-stale{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 8px 4px;padding:7px 10px;border:1px dashed #4a4f57;border-radius:6px;font-size:11px;color:#9aa0a8}
+.ss-stale button{padding:3px 10px;font-size:11px}
+.ss-sess{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #2c2f34;border-radius:8px;background:#1b1c1f;margin:0 0 7px}
+.ss-sess .t{flex:1 1 auto;min-width:0;overflow:hidden;cursor:pointer}
+.ss-sess .t b{display:block;font-size:12.5px;color:#e8eaed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-sess .t span{display:block;font-size:10.5px;color:#7d848e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-sess .t:hover b{color:#5aa9e6;text-decoration:underline}
+.ss-sess button{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid #34383e;background:#24262a;color:#c9ced6;cursor:pointer}
+.ss-sess button:hover{border-color:#4a4f57}
+.ss-sess.off .t,.ss-sess.off button,.ss-sess.off .stub{opacity:.42}
+.ss-sess.off .t b{color:#9aa1aa}
+.ss-fb{margin:0 8px 8px;padding:7px 9px;border:1px solid #3a3d2f;border-radius:8px;background:#22241c}
+.ss-fbhead{font-size:11px;color:#c8b66a;margin-bottom:5px}
+.ss-fbrow{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:11.5px;color:#cfd3d8}
+.ss-fbrow b{color:#e8eaed;font-weight:600}
+.ss-fbwhy{flex:1 1 auto;min-width:0;color:#9aa1aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-fbrow button{font-size:10.5px;padding:2px 7px;border-radius:5px;border:1px solid #454a3c;background:#2a2c22;color:#cfd3d8;cursor:pointer}
+.ss-sw{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#8a9099;cursor:pointer;white-space:nowrap}
+.ss-sw input{display:none}
+.ss-sw i{position:relative;width:24px;height:13px;border-radius:7px;background:#3a3d43;transition:background .15s}
+.ss-sw i::after{content:"";position:absolute;left:1.5px;top:1.5px;width:10px;height:10px;border-radius:50%;background:#9aa1aa;transition:transform .15s,background .15s}
+.ss-sw input:checked + i{background:#2f6cae}
+.ss-sw input:checked + i::after{transform:translateX(11px);background:#e9f2ff}
+.ss-empty{padding:28px 16px;text-align:center;color:#7d848e}
+.ss-foot{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid #2e3136;background:#202124;color:#7d848e;font-size:11px}
+.ss-foot .grow{flex:1 1 auto}
+.ss-status{color:#9aa2ad;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ss-upd{background:#26282c;border:1px solid #3a3d43;color:#c9ced6;border-radius:6px;padding:2px 9px;font:inherit;cursor:pointer}
+.ss-upd:hover:not(:disabled){border-color:#4a4e55;color:#fff}
+.ss-upd.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
+.ss-upd:disabled{opacity:.55;cursor:default}
+.ss-err{color:#ff8b8b}
+</style></head><body><div class="ss-backdrop"><div class="ss-card" role="dialog" aria-label="skill使用范围控制器"><div class="ss-head"><div><div class="ss-title">skill使用范围控制器</div><div class="ss-sub">演示工作区 · D:\项目\演示工作区</div></div><button class="ss-x" title="关闭" data-h="0">×</button></div><div class="ss-tabs"><button class="ss-tab" data-h="1">全局默认</button><button class="ss-tab" data-h="2">本工作区</button><button class="ss-tab on" data-h="3">区内会话</button></div><div class="ss-judgerow"><span>这些会话默认跟随本工作区</span><button class="ss-mini" title="把整个工作区全部开启（含以后新装的技能）" data-h="4">全开</button><button class="ss-mini" title="把整个工作区全部关闭，以后新装的技能也默认关闭" data-h="5">全关</button></div><div class="ss-search"><input value="" placeholder="筛选会话标题或 id…" /><span class="ss-count">4 / 4 个</span></div><div class="ss-list"><div class="ss-sess"><div class="t" data-h="6"><b>滚滚长江图像描摹改良</b><span>session-a1b2c3d4-1… · 隐藏 academic-chart-layout、ai-logo-maker、ecommerce-listing-image-set 等 8 个</span></div><label class="ss-sw" title="单独设置：点一下改回跟随工作区"><input type="checkbox" checked /><i></i><em>单独设置</em></label><button data-h="7">全开</button><button data-h="8">全关</button></div><div class="ss-sess off"><div class="t" data-h="9"><b>讨论一下渲染管线</b><span>session-e5f6a7b8-2… · 隐藏 humanizer、llm-wiki、pixel-perfect 等 4 个</span></div><label class="ss-sw" title="跟随工作区：点一下改为单独设置"><input type="checkbox" /><i></i><em>单独设置</em></label><button disabled data-h="10">全开</button><button disabled data-h="11">全关</button></div><div class="ss-sess off"><div class="t" data-h="12"><b>插件收纳工具箱 ver.0.5. 笨蛋版</b><span>session-c9d0e1f2-3… · 隐藏 humanizer、flue、github</span></div><label class="ss-sw" title="跟随工作区：点一下改为单独设置"><input type="checkbox" /><i></i><em>单独设置</em></label><button disabled data-h="13">全开</button><button disabled data-h="14">全关</button></div><div class="ss-sess"><div class="t" data-h="15"><b>排版问题</b><span>session-9a8b7c6d-4… · 隐藏 humanizer、flue、github</span></div><label class="ss-sw" title="单独设置：点一下改回跟随工作区"><input type="checkbox" checked /><i></i><em>单独设置</em></label><button data-h="16">全开</button><button data-h="17">全关</button></div></div><div class="ss-foot"><span>v0.1.0</span><span>本项目前隐藏了 2 个技能</span><span class="grow"></span><button class="ss-upd" data-h="18">检查更新</button><span>By Eutha &amp; 大肥鱼施工队</span></div></div></div></body></html>

@@ -1,8 +1,8 @@
 {
-  "version": "0.9.5",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.5.zip",
-  "sha256": "20ddcd5420faf0858e2a1876fe1efa871986e65791b28116517d22a03ce89aca",
-  "size": 44761,
-  "notes": "面板高度固定，切换页签不再跳动；会话列表在剩余空间内滚动。",
-  "pubDate": "2026-12-04T17:30:52Z"
+  "version": "0.9.6",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.6.zip",
+  "sha256": "fa85278f133de7915b6579a57096d3515198fdc95d83101fc87e628fb27d1fcf",
+  "size": 46177,
+  "notes": "区内会话支持按标题/id 搜索；工作区与会话视图加入全开/全关（关闭状态对以后新装的技能同样生效）；三页搜索框位置统一。",
+  "pubDate": "2026-12-04T18:14:32Z"
 }
