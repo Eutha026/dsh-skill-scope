@@ -37,6 +37,20 @@
 .ss-sess button{font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid #34383e;background:#24262a;color:#c9ced6;cursor:pointer}
 .ss-sess button:hover{border-color:#4a4f57}
 .ss-sess .stub{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#8a9099;cursor:pointer}
+.ss-sess.off .t,.ss-sess.off button,.ss-sess.off .stub{opacity:.42}
+.ss-sess.off .t b{color:#9aa1aa}
+.ss-fb{margin:0 8px 8px;padding:7px 9px;border:1px solid #3a3d2f;border-radius:8px;background:#22241c}
+.ss-fbhead{font-size:11px;color:#c8b66a;margin-bottom:5px}
+.ss-fbrow{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:11.5px;color:#cfd3d8}
+.ss-fbrow b{color:#e8eaed;font-weight:600}
+.ss-fbwhy{flex:1 1 auto;min-width:0;color:#9aa1aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-fbrow button{font-size:10.5px;padding:2px 7px;border-radius:5px;border:1px solid #454a3c;background:#2a2c22;color:#cfd3d8;cursor:pointer}
+.ss-sw{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#8a9099;cursor:pointer;white-space:nowrap}
+.ss-sw input{display:none}
+.ss-sw i{position:relative;width:24px;height:13px;border-radius:7px;background:#3a3d43;transition:background .15s}
+.ss-sw i::after{content:"";position:absolute;left:1.5px;top:1.5px;width:10px;height:10px;border-radius:50%;background:#9aa1aa;transition:transform .15s,background .15s}
+.ss-sw input:checked + i{background:#2f6cae}
+.ss-sw input:checked + i::after{transform:translateX(11px);background:#e9f2ff}
 .ss-empty{padding:28px 16px;text-align:center;color:#7d848e}
 .ss-foot{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid #2e3136;background:#202124;color:#7d848e;font-size:11px}
 .ss-foot .grow{flex:1 1 auto}
@@ -46,4 +60,4 @@
 .ss-upd.on{background:#2f6feb;border-color:#2f6feb;color:#fff}
 .ss-upd:disabled{opacity:.55;cursor:default}
 .ss-err{color:#ff8b8b}
-</style></head><body><div class="ss-backdrop"><div class="ss-card" role="dialog" aria-label="技能使用范围"><div class="ss-head"><div><div class="ss-title">技能使用范围</div><div class="ss-sub">演示工作区 · D:\项目\演示工作区</div></div><button class="ss-x" title="关闭" data-h="0">×</button></div><div class="ss-tabs"><button class="ss-tab on" data-h="1">全部会话</button><button class="ss-tab" data-h="2">本工作区</button><button class="ss-tab" data-h="3">全局默认</button></div><div class="ss-note">按会话管理：点标题进入该会话的技能清单；全开/全关一次改掉该会话的全部开关。插件自带技能不参与管理。</div><div class="ss-list"><div class="ss-empty">正在读取会话…</div></div><div class="ss-foot"><span>v0.1.0</span><span>本项目前隐藏了 2 个技能</span><span class="grow"></span><button class="ss-upd" data-h="4">检查更新</button><span>By Eutha &amp; 大肥鱼施工队</span></div></div></div></body></html>
+</style></head><body><div class="ss-backdrop"><div class="ss-card" role="dialog" aria-label="技能使用范围"><div class="ss-head"><div><div class="ss-title">技能使用范围</div><div class="ss-sub">演示工作区 · D:\项目\演示工作区</div></div><button class="ss-x" title="关闭" data-h="0">×</button></div><div class="ss-tabs"><button class="ss-tab" data-h="1">全局默认</button><button class="ss-tab" data-h="2">本工作区</button><button class="ss-tab on" data-h="3">区内会话</button></div><div class="ss-note">按会话管理：点标题进入该会话的技能清单；全开/全关一次改掉该会话的全部开关。插件自带技能不参与管理。</div><div class="ss-list"><div class="ss-sess"><div class="t" data-h="4"><b>滚滚长江图像描摹改良</b><span>session-a1b2c3d4-1… · 隐藏 2 个</span></div><label class="ss-sw" title="单独设置：点一下改回跟随工作区"><input type="checkbox" checked /><i></i><em>单独设置</em></label><button data-h="5">全开</button><button data-h="6">全关</button><label class="stub" title="隐藏的技能仍保留名字，便于模型报告缺失"><input type="checkbox" checked />桩</label></div><div class="ss-sess off"><div class="t" data-h="7"><b>讨论一下渲染管线</b><span>session-e5f6a7b8-2… · 隐藏 0 个</span></div><label class="ss-sw" title="跟随工作区：点一下改为单独设置"><input type="checkbox" /><i></i><em>单独设置</em></label><button disabled data-h="8">全开</button><button disabled data-h="9">全关</button><label class="stub" title="隐藏的技能仍保留名字，便于模型报告缺失"><input type="checkbox" disabled />桩</label></div><div class="ss-sess off"><div class="t" data-h="10"><b>插件收纳工具箱 ver.0.5. 笨蛋版</b><span>session-c9d0e1f2-3… · 隐藏 2 个</span></div><label class="ss-sw" title="跟随工作区：点一下改为单独设置"><input type="checkbox" /><i></i><em>单独设置</em></label><button disabled data-h="11">全开</button><button disabled data-h="12">全关</button><label class="stub" title="隐藏的技能仍保留名字，便于模型报告缺失"><input type="checkbox" disabled />桩</label></div><div class="ss-sess"><div class="t" data-h="13"><b>排版问题</b><span>session-9a8b7c6d-4… · 隐藏 1 个</span></div><label class="ss-sw" title="单独设置：点一下改回跟随工作区"><input type="checkbox" checked /><i></i><em>单独设置</em></label><button data-h="14">全开</button><button data-h="15">全关</button><label class="stub" title="隐藏的技能仍保留名字，便于模型报告缺失"><input type="checkbox" />桩</label></div></div><div class="ss-foot"><span>v0.1.0</span><span>本项目前隐藏了 2 个技能</span><span class="grow"></span><button class="ss-upd" data-h="16">检查更新</button><span>By Eutha &amp; 大肥鱼施工队</span></div></div></div></body></html>

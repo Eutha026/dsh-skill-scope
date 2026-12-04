@@ -1,8 +1,8 @@
 {
-  "version": "0.2.1",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.2.1.zip",
-  "sha256": "bf826d78ae476c06df5963d85265d4b969261a516b0348557fdd7a1383c7b6bb",
-  "size": 27824,
-  "notes": "修面板打不开的诊断与注册。",
-  "pubDate": "2026-12-04T09:29:38Z"
+  "version": "0.6.5",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.6.5.zip",
+  "sha256": "5091216a3be249f62539e4ea686086a7659a9def6667f8c81f05a5f035fa640a",
+  "size": 41918,
+  "notes": "dsh-skill-scope 0.6.5",
+  "pubDate": "2026-12-04T12:14:00Z"
 }

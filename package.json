@@ -1,13 +1,17 @@
 {
   "name": "dsh-skill-scope",
-  "version": "0.2.1",
+  "version": "0.6.5",
   "private": true,
   "type": "module",
   "description": "按工作区/会话隐藏技能的 DSH 插件：不移动任何文件，只让指定的技能在这些作用域里对模型与用户都不存在。",
   "main": "lib/index.js",
   "exports": {
-    ".": "./lib/index.js",
-    "./client": "./lib/client.js",
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },

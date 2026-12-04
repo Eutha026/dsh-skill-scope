@@ -11,9 +11,17 @@ import {
   normalizeConfig,
   pruneSessions,
   resolveScope,
+  setIndependentInConfig,
+  setStubInConfig,
   shadowCandidates,
   toggleInConfig,
   workspaceForCwd,
+  autoStateOf,
+  hasSessionEntry,
+  markAutoJudged,
+  markWorkspaceJudged,
+  workspaceAutoState,
+  recordMisjudge,
 } from '../lib/core.js'
 
 let passed = 0
@@ -144,17 +152,25 @@ test('session edit snapshots the workspace set', () => {
 })
 
 console.log('[5] shadows')
-test('one shadow per disabled name with both surfaces off', () => {
+test('stubs are on by default, so the model still sees the name', () => {
   const cfg = normalizeConfig({ global: { disabled: ['a', 'b'] } })
   const shadows = shadowCandidates(cfg, {})
   assert.equal(shadows.length, 2)
   assert.deepEqual(shadows.map(s => s.name), ['a', 'b'])
   for (const shadow of shadows) {
-    assert.equal(shadow.invocation.modelInvocable, false)
+    assert.equal(shadow.invocation.modelInvocable, true)
     assert.equal(shadow.invocation.userInvocable, false)
     assert.equal(shadow.provider, PROVIDER)
     assert.equal(shadow.rank, RANK)
+    assert.equal(shadow.metadata.stub, true)
   }
+})
+test('turning stubs off hides the name from both surfaces', () => {
+  const cfg = setStubInConfig(normalizeConfig({ global: { disabled: ['a'] } }), {}, false)
+  const shadows = shadowCandidates(cfg, {})
+  assert.equal(shadows.length, 1)
+  assert.equal(shadows[0].invocation.modelInvocable, false)
+  assert.equal(shadows[0].metadata.stub, false)
 })
 test('rank beats every filesystem layer and the runtime layer', () => {
   assert.ok(RANK < 100 && RANK < 250 && RANK < 600)
@@ -199,6 +215,18 @@ test('state counts both layers', () => {
   assert.equal(state.disabled.length, 2)
 })
 
+// -- independence switch -----------------------------------------------------
+const wsHidden = toggleInConfig(emptyConfig(), { workspaceId: 'w1' }, 'alpha', true, { description: 'A' })
+const madeOwn = setIndependentInConfig(wsHidden, { sessionId: 's1', workspaceId: 'w1', title: 'T' }, true)
+assert.deepEqual(madeOwn.sessions.s1.disabled, ['alpha'], 'new own scope starts from what it inherited')
+const backToWs = setIndependentInConfig(madeOwn, { sessionId: 's1', workspaceId: 'w1' }, false)
+assert.equal(backToWs.sessions.s1, undefined, 'follow mode drops the record')
+assert.deepEqual(resolveScope(backToWs, { sessionId: 's1', workspaceId: 'w1' }).disabled, ['alpha'])
+const ownChanged = toggleInConfig(madeOwn, { sessionId: 's1', workspaceId: 'w1' }, 'beta', true, { description: 'B' })
+assert.deepEqual(ownChanged.sessions.s1.disabled, ['alpha', 'beta'])
+assert.deepEqual(ownChanged.workspaces.w1.disabled, ['alpha'], 'own scope does not leak into the workspace')
+console.log('  ok  independence switch snapshots inheritance and can fall back')
+
 console.log('[7] session pruning')
 test('records for sessions that no longer exist are removed', () => {
   const cfg = normalizeConfig({ sessions: {
@@ -208,6 +236,93 @@ test('records for sessions that no longer exist are removed', () => {
   const result = pruneSessions(cfg, ['s1'])
   assert.deepEqual(result.removed, ['s2'])
   assert.deepEqual(Object.keys(result.config.sessions), ['s1'])
+})
+
+console.log('[8] automatic judgement')
+test('a judged session records what it hid', () => {
+  const cfg = markAutoJudged(base(), { sessionId: 's1', workspaceId: WS }, ['alpha', 'beta'], '2026-01-01T00:00:00.000Z')
+  assert.deepEqual(cfg.sessions.s1.disabled, ['alpha', 'beta'])
+  assert.deepEqual(cfg.sessions.s1.auto.names, ['alpha', 'beta'])
+  const state = autoStateOf(cfg, 's1')
+  assert.equal(state.judged, true)
+  assert.equal(state.misjudge, 0)
+  assert.equal(autoStateOf(cfg, 's2').judged, false)
+})
+
+test('the automatic judge defaults to on and can be switched off', () => {
+  assert.equal(normalizeConfig({}).global.autoJudge, true)
+  assert.equal(normalizeConfig({ global: { autoJudge: false } }).global.autoJudge, false)
+  const state = buildState(normalizeConfig({}), { where: {}, skills: [] })
+  assert.equal(state.autoJudge, true)
+})
+
+test('only auto-hidden skills count as misjudgements', () => {
+  let cfg = markAutoJudged(base(), { sessionId: 's1', workspaceId: WS }, ['alpha'], '2026-01-01T00:00:00.000Z')
+  cfg = recordMisjudge(cfg, { sessionId: 's1' }, 'alpha')
+  cfg = recordMisjudge(cfg, { sessionId: 's1' }, 'alpha')
+  assert.equal(autoStateOf(cfg, 's1').misjudge, 2)
+  const untouched = recordMisjudge(cfg, { sessionId: 's1' }, 'beta')
+  assert.equal(autoStateOf(untouched, 's1').misjudge, 2, 'a skill the judge did not hide is not a misjudgement')
+})
+
+test('session entries are found under either id spelling', () => {
+  const cfg = markAutoJudged(base(), { sessionId: 'session-abc', workspaceId: WS }, [], '2026-01-01T00:00:00.000Z')
+  assert.equal(hasSessionEntry(cfg, 'abc'), true)
+  assert.equal(hasSessionEntry(cfg, 'session-abc'), true)
+  assert.equal(hasSessionEntry(cfg, 'nope'), false)
+})
+
+test('a prefixed and a bare session entry are folded into one', () => {
+  const cfg = normalizeConfig({
+    sessions: {
+      'session-abc': { disabled: ['alpha'], known: {}, updatedAt: '2026-01-01T00:00:00Z', misjudge: 1 },
+      abc: { disabled: ['beta'], known: { beta: { description: 'B' } }, updatedAt: '2026-01-02T00:00:00Z', misjudge: 3 },
+    },
+  })
+  assert.deepEqual(Object.keys(cfg.sessions), ['abc'])
+  assert.deepEqual(cfg.sessions.abc.disabled.sort(), ['alpha', 'beta'])
+  assert.equal(cfg.sessions.abc.misjudge, 3)
+  assert.equal(cfg.sessions.abc.updatedAt, '2026-01-02T00:00:00Z')
+  assert.equal(resolveScope(cfg, { sessionId: 'session-abc' }).disabled.length, 2)
+  assert.equal(resolveScope(cfg, { sessionId: 'abc' }).disabled.length, 2)
+})
+
+test('the judge can work at workspace scope', () => {
+  assert.equal(normalizeConfig({ global: { autoJudgeScope: 'workspace' } }).global.autoJudgeScope, 'workspace')
+  assert.equal(normalizeConfig({ global: { autoJudgeScope: 'nonsense' } }).global.autoJudgeScope, 'session')
+  const cfg = markWorkspaceJudged(base(), { workspaceId: WS, title: 'W' }, ['alpha'], '2026-01-01T00:00:00.000Z',
+    { alpha: { description: 'A', source: 'user-dsh', path: '' } })
+  assert.deepEqual(cfg.workspaces[WS].auto.names, ['alpha'])
+  assert.equal(workspaceAutoState(cfg, WS).judged, true)
+  assert.equal(workspaceAutoState(cfg, 'other').judged, false)
+  // a session that never judged anything inherits the workspace decision
+  assert.deepEqual(resolveScope(cfg, { sessionId: 's9', workspaceId: WS }).disabled, ['alpha'])
+  // and keeps the purpose excerpt so stub mode can show it
+  const [shadow] = shadowCandidates(cfg, { sessionId: 's9', workspaceId: WS })
+  assert.equal(shadow.name, 'alpha')
+  assert.match(shadow.description, /A/)
+  // the workspace switch itself still survives a round trip through the writer
+  const toggled = toggleInConfig(cfg, { workspaceId: WS }, 'beta', true, { description: 'B' }, '2026-01-02T00:00:00.000Z')
+  assert.deepEqual(toggled.workspaces[WS].auto.names, ['alpha'])
+  assert.deepEqual(workspaceAutoState(toggled, WS).names, ['alpha'])
+})
+
+test('the stub description keeps a short purpose excerpt', () => {
+  const cfg = normalizeConfig({
+    sessions: {
+      abc: {
+        disabled: ['humanizer'],
+        known: { humanizer: { description: '去除文本中的AI写作痕迹，让文字读起来更像人类写作。', source: 'user-dsh', path: '' } },
+        stub: true,
+      },
+    },
+  })
+  const [shadow] = shadowCandidates(cfg, { sessionId: 'abc' })
+  assert.equal(shadow.name, 'humanizer')
+  assert.equal(shadow.invocation.modelInvocable, true, 'stub mode keeps the name visible')
+  assert.match(shadow.description, /^（已隐藏）/)
+  assert.match(shadow.description, /去除文本中的AI写作痕迹/)
+  assert.match(shadow.description, /skill_scope_manage/)
 })
 
 console.log('')

@@ -5,3 +5,6 @@ dist/*.zip
 tests/_state.json
 tests/_panel_preview.html
 tests/_render.mjs
+_autoloop/
+tests/_panel_*.html
+tests/_state_global.json

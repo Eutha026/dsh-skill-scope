@@ -34,7 +34,7 @@ NODE = Path("D:/Programs/DeepSeekHarness/resources/runtime/primary-runtime/depen
 GH = Path("C:/Program Files/GitHub CLI/gh.exe")
 PROXY = "http://127.0.0.1:7897"
 PAYLOAD = ["package.json", "cordis.patch.yml", "lib", "README.md", "LICENSE", "version.json"]
-TESTS = ["tests/core.test.mjs", "tests/host.test.mjs", "tests/client.test.mjs", "tests/update.test.mjs"]
+TESTS = ["tests/core.test.mjs", "tests/auto.test.mjs", "tests/host.test.mjs", "tests/client.test.mjs", "tests/update.test.mjs"]
 
 
 def say(message: str) -> None:
