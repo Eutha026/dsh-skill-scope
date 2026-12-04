@@ -53,6 +53,9 @@ console.log('[2] prompt')
 test('the prompt lists every candidate and asks for JSON only', () => {
   const prompt = buildJudgePrompt({
     sessionTitle: '描摹矢量图',
+    workspaceTitle: '主工作区',
+    workspacePath: 'D:/work',
+    siblingTitles: ['更好的旋转面板'],
     userTexts: ['把这几个图标矢量化', '再导出 SVG'],
     toolNames: ['read', 'write'],
     candidates: [{ name: 'alpha', description: 'A' }, { name: 'zeta', description: 'Z' }],
@@ -60,7 +63,10 @@ test('the prompt lists every candidate and asks for JSON only', () => {
   assert.match(prompt.system, /JSON 数组/)
   assert.match(prompt.system, new RegExp(String(AUTO_MAX)))
   const text = prompt.messages[0].content[0].text
-  assert.match(text, /会话标题：描摹矢量图/)
+  assert.match(text, /本会话标题：描摹矢量图/)
+  assert.match(text, /工作区：主工作区（D:\/work）/)
+  assert.match(text, /更好的旋转面板/)
+  assert.match(prompt.system, /整个工作区/)
   assert.match(text, /已调用的工具：read, write/)
   assert.match(text, /alpha — A/)
   assert.match(text, /zeta — Z/)

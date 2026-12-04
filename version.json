@@ -1,8 +1,8 @@
 {
-  "version": "0.8.0",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.8.0.zip",
-  "sha256": "7cf56ca2c9e0d7b245abb3e567c08e6f88dd319934aad57ca1073f8f1748a5ca",
-  "size": 44006,
-  "notes": "只保留工作区一层：删除会话入口与会话级开关，所有控制都在工作区窗口完成；中文名改为 skill使用范围控制器。",
-  "pubDate": "2026-12-04T15:20:16Z"
+  "version": "0.8.1",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.8.1.zip",
+  "sha256": "7c8dda2b2c8f2f6cc2df33244a93774e398dbb7ec74f42ee60cada9aaf3f578b",
+  "size": 44362,
+  "notes": "自动判断改为工作区视角：提示词带上工作区名、路径与同工作区其它会话标题；工作区里只要有一条会话在做某类工作，该类技能就保留。",
+  "pubDate": "2026-12-04T15:28:15Z"
 }
