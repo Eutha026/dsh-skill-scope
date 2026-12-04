@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -136,20 +137,34 @@ def verify_archive(version: str, archive: Path) -> None:
     say(f"  zip 可被自家解析器读出：{archive.name}")
 
 
+
+def proxy_alive() -> bool:
+    """The local proxy is not always running; fall back to a direct connection."""
+    try:
+        with socket.create_connection(("127.0.0.1", 7897), timeout=0.4):
+            return True
+    except OSError:
+        return False
+
+
+def net_env() -> dict[str, str]:
+    return {"HTTPS_PROXY": PROXY, "HTTP_PROXY": PROXY} if proxy_alive() else {}
+
+
 def git(args: list[str], env: dict[str, str] | None = None) -> str:
-    merged = {"HTTPS_PROXY": PROXY, "HTTP_PROXY": PROXY}
+    merged = dict(net_env())
     merged.update(env or {})
     return run(["git"] + args, env=merged).stdout.strip()
 
 
 def ensure_pages() -> None:
-    result = run([str(GH), "api", f"repos/{OWNER}/{REPO}/pages"], check=False, env={"HTTPS_PROXY": PROXY, "HTTP_PROXY": PROXY})
+    result = run([str(GH), "api", f"repos/{OWNER}/{REPO}/pages"], check=False, env=net_env())
     if result.returncode == 0:
         return
     run([
         str(GH), "api", "-X", "POST", f"repos/{OWNER}/{REPO}/pages",
         "-f", "source[branch]=main", "-f", "source[path]=/",
-    ], env={"HTTPS_PROXY": PROXY, "HTTP_PROXY": PROXY})
+    ], env=net_env())
     say("  GitHub Pages 已启用")
 
 
@@ -167,7 +182,7 @@ def publish(version: str, archive: Path) -> None:
     git(["push", "origin", tag])
     notes = (ROOT / ".release-notes.md")
     notes.write_text(f"dsh-skill-scope {version}\n", encoding="utf-8")
-    env = {"HTTPS_PROXY": PROXY, "HTTP_PROXY": PROXY}
+    env = net_env()
     run([
         str(GH), "release", "create", tag, str(archive),
         "--repo", f"{OWNER}/{REPO}", "--title", f"v{version}", "--notes-file", str(notes),

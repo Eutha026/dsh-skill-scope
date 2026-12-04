@@ -1,8 +1,8 @@
 {
   "version": "0.2.1",
   "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.2.1.zip",
-  "sha256": "a8df1d84e5bea4f10f580198bb1d9cbe6b56bbdec70d4cc67d23f0837d6a7a1e",
-  "size": 27829,
-  "notes": "修面板打不开的诊断与注册：浮层改用标准 injector 写法、会话行点击 bug、客户端心跳与错误上报。",
-  "pubDate": "2026-12-04T09:29:26Z"
+  "sha256": "bf826d78ae476c06df5963d85265d4b969261a516b0348557fdd7a1383c7b6bb",
+  "size": 27824,
+  "notes": "修面板打不开的诊断与注册。",
+  "pubDate": "2026-12-04T09:29:38Z"
 }
