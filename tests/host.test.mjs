@@ -472,11 +472,11 @@ await check('a re-judge clears the verdict without touching the hidden list', as
   assert.equal(res.status, 200)
   const after = await (await fetch(base + '/state?sessionId=s-auto&cwd=D%3A%2Fw')).json()
   assert.equal(after.auto.judged, false, 'the verdict is forgotten')
-  assert.deepEqual(
-    after.disabled.map(item => item.name),
-    before.disabled.map(item => item.name),
-    'the hiding stays until the judge runs again',
-  )
+  const autoNames = before.auto.names ?? []
+  const stillHidden = after.disabled.map(item => item.name)
+  for (const name of autoNames) {
+    assert.equal(stillHidden.includes(name), false, 'the judge list is reverted: ' + name)
+  }
 })
 
 console.log('[10] workspace-scope judgement')

@@ -1,8 +1,8 @@
 {
-  "version": "0.7.0",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.7.0.zip",
-  "sha256": "77185ec7942d30b53a844173a251b3964de7c31ef609da003e8f16cbd3a14a9a",
-  "size": 43856,
-  "notes": "会话行直接显示被隐藏的技能名（最多三个，余下写「等 n 个」）；会话视图新增「重新判断」按钮，跨主题后可重判；/sessions 增加 names 字段。",
-  "pubDate": "2026-12-04T13:57:32Z"
+  "version": "0.7.2",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.7.2.zip",
+  "sha256": "5fcc6b7a0dcc744c985608a730b1b4192eaee05b9986f363db63ce0ca9184798",
+  "size": 43948,
+  "notes": "修复自动判断永不触发：按会话 id 的多种写法查找 agent（之前只认其中一种，重启后判定一次都不跑）。",
+  "pubDate": "2026-12-04T14:08:43Z"
 }

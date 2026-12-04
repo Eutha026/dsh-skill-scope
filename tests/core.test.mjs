@@ -267,14 +267,16 @@ test('only auto-hidden skills count as misjudgements', () => {
   assert.equal(autoStateOf(untouched, 's1').misjudge, 2, 'a skill the judge did not hide is not a misjudgement')
 })
 
-test('re-judging forgets the verdict but keeps the tally', () => {
+test('re-judging forgets the verdict and undoes what it hid', () => {
   let cfg = markAutoJudged(base(), { sessionId: 's1', workspaceId: WS }, ['alpha'], '2026-01-01T00:00:00.000Z')
   cfg = recordMisjudge(cfg, { sessionId: 's1' }, 'alpha')
+  cfg = toggleInConfig(cfg, { level: 'session', sessionId: 's1', workspaceId: WS }, 'beta', true)
   assert.equal(autoStateOf(cfg, 's1').judged, true)
   const cleared = clearAutoJudged(cfg, { sessionId: 'session-s1' })
   assert.equal(autoStateOf(cleared, 's1').judged, false)
   assert.equal(autoStateOf(cleared, 's1').misjudge, 1, 'the tally is history, not state')
-  assert.deepEqual(cleared.sessions.s1.disabled, ['alpha'], 'hiding stays until the judge says otherwise')
+  assert.deepEqual(cleared.sessions.s1.disabled, ['beta'], 'the auto-hidden name is reverted, the manual one stays')
+  assert.equal(cleared.sessions.s1.known.alpha, undefined, 'its remembered description is dropped too')
 })
 
 test('session entries are found under either id spelling', () => {
