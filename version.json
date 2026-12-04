@@ -1,8 +1,8 @@
 {
-  "version": "0.9.1",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.1.zip",
-  "sha256": "23edbdbcbc3d705de9f1dc52b3dc8728f9e4d26e12a2c4a0cff3361ec937cd58",
-  "size": 44763,
-  "notes": "会话行的元信息改为单行省略，全开/全关按钮不再因隐藏名单过长而竖排换行。",
-  "pubDate": "2026-12-04T16:12:00Z"
+  "version": "0.9.2",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.2.zip",
+  "sha256": "5b5c5e7ffb94ca367a924e2e6e505bf46b7aede95662f942882820b3fa0313f6",
+  "size": 44941,
+  "notes": "会话视图增加「← 返回区内会话」；切到其它层级时不再携带 sessionId，退出会话视图会清掉会话上下文，不再被困在会话页。",
+  "pubDate": "2026-12-04T17:08:26Z"
 }

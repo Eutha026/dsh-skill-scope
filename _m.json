@@ -1,8 +1,8 @@
 {
-  "version": "0.9.0",
-  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.0.zip",
-  "sha256": "6049598eb339aa581be3f9d9a2922e4338e298ac48d97f04d26b8e8bb6cdb042",
-  "size": 44514,
-  "notes": "恢复会话级控制（单独设置 / 全开 / 全关 / 桩 / 重新判断），但只保留工作区一个入口：右键会话不再出现菜单，会话设置在「区内会话」行内进入。同时保留工作区视角的自动判断与保护名单。",
-  "pubDate": "2026-12-04T15:53:32Z"
+  "version": "0.9.1",
+  "zip": "https://eutha026.github.io/dsh-skill-scope/dist/dsh-skill-scope-0.9.1.zip",
+  "sha256": "23edbdbcbc3d705de9f1dc52b3dc8728f9e4d26e12a2c4a0cff3361ec937cd58",
+  "size": 44763,
+  "notes": "会话行的元信息改为单行省略，全开/全关按钮不再因隐藏名单过长而竖排换行。",
+  "pubDate": "2026-12-04T16:12:00Z"
 }
